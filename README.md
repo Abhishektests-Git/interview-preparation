@@ -46,6 +46,18 @@ Abhishek's SDET interview preparation — interactive explainers and study guide
   with commands in VS Code style, 8 interview Q&As including the
   honest "have you used Docker?" answer, and a one-page quick
   revision.
+- **`docker-animated-notes.html`** — Docker Animated Notes:
+  study notes from the "Docker & Containers Part 1" carousel —
+  what Docker is (the cargo-ship analogy), the "works on my
+  machine" problem, VM vs container, images and layers, image
+  commands, Dockerfile with a Java example, docker run explained
+  flag by flag, container lifecycle commands, port mapping,
+  volumes, networking (bridge/host/none/overlay), Docker
+  Compose with an app + database example, registry and image
+  naming, Docker Swarm, and Kubernetes basics (awareness only)
+  — 18 animated sections with a 20-term revision grid and six
+  model interview answers. Goes deeper on commands than the
+  Docker Notes PDF; Docker framed as awareness throughout.
 - **`genai-llm-animated-explainer.html`** — Gen AI & LLMs Animated
   Explainer: beginner notes that move — a chat demo that generates an
   answer token by token, a sentence splitting into token chips,
@@ -128,6 +140,7 @@ GitHub Pages: https://abhishektests-git.github.io/interview-preparation/
 - SQL window functions notes (PDF): https://abhishektests-git.github.io/interview-preparation/SQL_Window_Functions_Notes.pdf
 - Interview question bank (PDF): https://abhishektests-git.github.io/interview-preparation/Interview_Question_Bank.pdf
 - Docker notes (PDF): https://abhishektests-git.github.io/interview-preparation/Docker_Notes.pdf
+- Docker animated notes: https://abhishektests-git.github.io/interview-preparation/docker-animated-notes.html
 - Gen AI & LLMs animated explainer: https://abhishektests-git.github.io/interview-preparation/genai-llm-animated-explainer.html
 - Gen AI & LLM complete study notes: https://abhishektests-git.github.io/interview-preparation/genai-llm-complete-notes.html
 - SQL fundamentals animated notes: https://abhishektests-git.github.io/interview-preparation/sql-fundamentals-animated-notes.html

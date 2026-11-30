@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Docker Animated Notes — Docker &amp; Containers, Part 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f0; --surface:#ffffff; --surface2:#e6ebe8; --ink:#17201c; --muted:#4d5a54; --line:#cdd6d1;
+  --code-bg:#1e1e1e; --code-ink:#d4d4d4;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#12161a; --surface:#1b2127; --surface2:#242c34; --ink:#e9eef2; --muted:#a9b6bf; --line:#333e47; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.65}
+button{min-height:40px}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px 40px}
+.hero{padding:38px 0 8px}
+.hero .kicker{font-size:.82rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0e7c7b}
+.hero h1{font-size:clamp(2rem,7vw,3.1rem);line-height:1.08;margin:.25em 0 .3em;font-weight:800;letter-spacing:-.02em}
+.hero p.lede{font-size:1.08rem;color:var(--muted);max-width:62ch;margin:0 0 14px}
+.honest{background:var(--surface);border:1px solid var(--line);border-left:5px solid #b45309;border-radius:10px;padding:12px 16px;font-size:.95rem}
+.honest strong{color:#b45309}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 6px}
+nav.toc a{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:.86rem;font-weight:600}
+nav.toc a:hover{border-color:var(--ink)}
+.scene{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 20px 24px;margin:22px 0;overflow:hidden}
+.scene-head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.num{flex:0 0 auto;width:44px;height:44px;border-radius:12px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem}
+.scene-head h2{margin:0;font-size:1.45rem;line-height:1.25;font-weight:800;flex:1 1 220px}
+.scene-head h2 small{display:block;font-size:.88rem;font-weight:600;color:var(--muted);margin-top:3px}
+.playbtn{flex:0 0 auto;background:var(--accent);color:#fff;border:none;border-radius:999px;padding:9px 18px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer;min-width:104px}
+.playbtn:hover{filter:brightness(1.1)}
+.scene p{margin:.7em 0}
+.scene ul{margin:.5em 0;padding-left:1.25em}
+.scene li{margin:.3em 0}
+.term{font-weight:700;color:var(--accent)}
+.stage{background:var(--surface2);border-radius:12px;padding:16px;margin:16px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;text-align:center}
+.chip{background:var(--surface);border:1.5px solid var(--accent);border-radius:10px;padding:10px 14px;font-weight:700;font-size:.92rem;min-width:110px}
+.chip small{display:block;font-weight:500;color:var(--muted);font-size:.8rem}
+.arrow{font-size:1.3rem;color:var(--accent);font-weight:800}
+code.inl{font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--surface2);padding:1px 6px;border-radius:5px;font-size:.88em}
+.code{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:16px 16px 14px;margin:14px 0;overflow-x:auto;font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace;font-size:.86rem;line-height:1.6}
+.code pre{margin:0;white-space:pre}
+.code .cap{font-family:"Plus Jakarta Sans",sans-serif;font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#9cdcfe;margin-bottom:8px}
+.kw{color:#569cd6}.str{color:#ce9178}.cm{color:#6a9955}.fn{color:#dcdcaa}.num2{color:#b5cea8}.prop{color:#9cdcfe}.flag{color:#c586c0}
+.cmdlist{display:grid;gap:10px;margin:14px 0}
+.cmdrow{display:grid;grid-template-columns:1fr;gap:2px;background:var(--surface2);border-radius:10px;padding:12px 14px}
+.cmdrow code{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.92rem;color:var(--accent)}
+.cmdrow span{font-size:.93rem}
+@media(min-width:640px){.cmdrow{grid-template-columns:250px 1fr;gap:12px;align-items:baseline}}
+.two{display:grid;gap:14px}
+@media(min-width:640px){.two{grid-template-columns:1fr 1fr}}
+.panel{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px}
+.panel h3{margin:0 0 6px;font-size:1rem;color:var(--accent)}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.94rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.note{border-radius:10px;background:var(--surface2);padding:12px 16px;font-size:.94rem;margin:14px 0}
+.say{background:#17201c;color:#f2f5f3;border-radius:12px;padding:16px 18px;margin:14px 0;font-size:1.02rem}
+@media (prefers-color-scheme: light){.say{background:#1d2b26}}
+.say .lbl{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8fd0c2;margin-bottom:6px}
+.grid{display:grid;gap:10px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.gitem{background:var(--surface2);border-radius:10px;padding:11px 14px}
+.gitem b{color:var(--accent);display:block;font-size:.95rem}
+.gitem span{font-size:.9rem}
+.qa{border-top:1px solid var(--line);padding:14px 0}
+.qa:first-of-type{border-top:none}
+.qa h3{margin:0 0 4px;font-size:1.02rem}
+.qa h3 span{color:var(--accent)}
+footer{text-align:center;color:var(--muted);padding:26px 0 10px;font-size:.95rem}
+@keyframes gentleIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes drift{from{transform:translateX(-8px)}to{transform:translateX(8px)}}
+.scene.playing .anim{animation:gentleIn .9s ease both;animation-delay:calc(var(--i,0)*.38s)}
+.scene.playing .drift{animation:drift 2.6s ease-in-out both}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .scene.playing .anim,.scene.playing .drift{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">Study notes · Docker &amp; Containers — Part 1</div>
+  <h1>Docker, in plain words.</h1>
+  <p class="lede">What Docker is, the commands that matter, and the words interviewers use — images, containers, volumes, Compose, Swarm and Kubernetes — taught slowly, one idea at a time. Press <strong>Play</strong> on any section to watch it move; everything is readable without playing anything.</p>
+  <div class="honest"><strong>Read this first — honest framing.</strong> Docker here is <strong>concept and awareness knowledge</strong>: understanding what the words mean and what the commands do. It is <em>not</em> hands-on project experience, and these notes never pretend otherwise. In an interview, say exactly that — it is a strength, not a weakness.</div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#s1">1 · What Docker is</a><a href="#s2">2 · The problem</a><a href="#s3">3 · VM vs Container</a><a href="#s4">4 · Images</a><a href="#s5">5 · Image commands</a><a href="#s6">6 · Dockerfile</a><a href="#s7">7 · docker run</a><a href="#s8">8 · Lifecycle</a><a href="#s9">9 · Ports</a><a href="#s10">10 · Volumes</a><a href="#s11">11 · Networking</a><a href="#s12">12 · Compose</a><a href="#s13">13 · Registry</a><a href="#s14">14 · Swarm</a><a href="#s15">15 · Kubernetes</a><a href="#s16">16 · SDET angle</a><a href="#s17">17 · Revision grid</a><a href="#s18">18 · Interview answers</a>
+</nav>
+
+<!-- 1 -->
+<section class="scene" id="s1" style="--accent:#0e7c7b">
+  <div class="scene-head"><div class="num">1</div><h2>What Docker is<small>A platform that packs an app with everything it needs</small></h2><button class="playbtn" type="button">▶ Play</button></div>
+  <div class="stage">
+    <div class="chip anim" style="--i:0">Your app<small>code you wrote</small></div><span class="arrow anim" style="--i:1">+</span>
+    <div class="chip anim" style="--i:1">Libraries<small>everything it uses</small></div><span class="arrow anim" style="--i:2">+</span>
+    <div class="chip anim" style="--i:2">Settings<small>versions, config</small></div><span class="arrow anim" style="--i:3">→</span>
+    <div class="chip anim drift" style="--i:3">📦 Container<small>one sealed box</small></div>
+  </div>
+  <p><span class="term">Docker</span> is a platform — a set of tools — that packs an application together with <em>everything it needs to run</em> (its code, the libraries it uses, the exact versions, its settings) into one sealed unit called a <span class="term">container</span>.</p>
+  <p><strong>The cargo-ship picture.</strong> Before shipping containers, goods were loaded loose onto ships — slow, messy, and different at every port. Then the world agreed on one standard steel box. Any crane, any ship, any port can handle it, because the box is always the same shape. Docker does the same for software: the container is the standard box, and any machine with Docker installed is a ship that can carry it. The app inside does not care which ship it is on.</p>
+  <p>Two words to keep separate from the start: an <strong>image</strong> is the packed, sealed box sitting in the warehouse. A <strong>container</strong> is that box opened and running. Section 4 covers images properly.</p>
+</section>
+
+<!-- 2 -->
+<section class="scene" id="s2" style="--accent:#b45309">
+  <div class="scene-head"><div class="num">2</div><h2>The problem it solves<small>“But it works on my machine!”</small></h2><button class="playbtn" type="button">▶ Play</button></div>
+  <div class="stage">
+    <div class="chip anim" style="--i:0">My laptop<small>Java 17 · works ✓</small></div><span class="arrow anim" style="--i:1">→</span>
+    <div class="chip anim" style="--i:1">Test server<small>Java 11 · fails ✗</small></div><span class="arrow anim" style="--i:2">→</span>
+    <div class="chip anim" style="--i:2">Container<small>same box everywhere ✓</small></div>
+  </div>
+  <p>Every tester has heard it: a developer says <em>“it works on my machine”</em> — and on the test machine, it fails. The code is identical. What changed is the <span class="term">environment</span>: everything around the code. A different Java version. A library that is missing. A setting that exists on one machine and not the other. An operating-system difference nobody noticed.</p>
+  <ul>
+    <li><strong>Without containers</strong> — you install the app on every machine by hand, and every machine quietly drifts into being slightly different. Bugs appear that are really environment differences, and hours go into proving it.</li>
+    <li><strong>With containers</strong> — the app travels <em>with</em> its environment inside the box. Your laptop, the test server and production all run the exact same container, so “works on my machine” becomes “works the same on every machine.”</li>
+  </ul>
+  <p>That one sentence — <em>the app and its environment travel together</em> — is the whole reason Docker exists. Everything else in these notes is detail underneath it.</p>
+</section>
+
+<!-- 3 -->
+<section class="scene" id="s3" style="--accent:#3a6ea5">
+  <div class="scene-head"><div class="num">3</div><h2>VM vs Container<small>Why containers are lighter and faster</small></h2><button class="playbtn" type="button">▶ Play</button></div>
+  <div class="two">
+    <div class="panel anim" style="--i:0"><h3>Virtual Machine (VM)</h3><p style="margin:0">Hardware → <strong>Hypervisor</strong> → Guest OS → Guest OS → apps</p><p>Each app gets a <em>whole guest operating system</em> of its own. Heavy, slow to start (minutes).</p></div>
+    <div class="panel anim" style="--i:1"><h3>Container</h3><p style="margin:0">Hardware → Host OS → <strong>Docker Engine</strong> → apps</p><p>All containers <em>share the host OS kernel</em> — the core of the operating system. Light, starts in seconds.</p></div>
+  </div>
+  <p>A <span class="term">hypervisor</span> is the software that carves one physical machine into several pretend machines — that is how VMs are made. A <span class="term">kernel</span> is the core part of an operating system that talks to the hardware; apps sit on top of it.</p>
+  <table>
+    <tr><th></th><th>Virtual Machine</th><th>Container</th></tr>
+    <tr><td><strong>Carries</strong></td><td>A full guest OS per app</td><td>Only the app + its libraries</td></tr>
+    <tr><td><strong>Size</strong></td><td>Gigabytes</td><td>Megabytes</td></tr>
+    <tr><td><strong>Start time</strong></td><td>Minutes (OS must boot)</td><td>Seconds (no OS to boot)</td></tr>
+    <tr><td><strong>On one machine</strong></td><td>A handful of VMs</td><td>Dozens of containers</td></tr>
+  </table>
+  <p>The trade-off, honestly: a VM isolates more strongly because each one has its own OS. A container shares the host kernel, so it is lighter — that sharing is exactly why it is fast, and exactly why it is not a full replacement for a VM in every case.</p>
+</section>
+
+<!-- 4 -->
+<section class="scene" id="s4" style="--accent:#b5541f">
+  <div class="scene-head"><div class="num">4</div><h2>The Docker Image<small>A read-only blueprint, built in layers</small></h2><button class="playbtn" type="button">▶ Play</button></div>
+  <div class="stage" style="flex-direction:column;align-items:stretch">
+    <div class="chip anim" style="--i:3">Layer 4 · Your app code<small>changes most often — sits on top</small></div>
+    <div class="chip anim" style="--i:2">Layer 3 · Libraries installed</div>
+    <div class="chip anim" style="--i:1">Layer 2 · Java runtime</div>
+    <div class="chip anim" style="--i:0">Layer 1 · Base OS files<small>changes least — sits at the bottom</small></div>
+  </div>
+  <p>A <span class="term">Docker image</span> is a read-only template — a blueprint — from which containers are started. Think of it like a class in Java: the image is the class, and each running container is an object created from it. One image, many containers.</p>
+  <ul>
+    <li><strong>Layers.</strong> An image is not one big file. It is a stack of <span class="term">layers</span>, one layer per building step — base OS, then the runtime, then libraries, then your code.</li>
+    <li><strong>Cached.</strong> If a step has not changed since the last build, Docker reuses its layer instead of rebuilding it. That is why rebuilds are fast: change only your code, and only the top layer is rebuilt.</li>
+    <li><strong>Shared.</strong> Two images that use the same base layer store it only once on disk. Layers are shared, not copied.</li>
+    <li><strong>Immutable.</strong> Once built, an image never changes. Need a change? You build a <em>new</em> image. This is called <span class="term">immutability</span>, and it is why the same image behaves identically everywhere — nobody can quietly edit it.</li>
+  </ul>
+  <p>When a container runs, Docker adds one thin writable layer on top of the image's read-only layers. Everything the container changes lives in that top layer — remember this when we reach volumes in Section 10, because that layer disappears with the container.</p>
+</section>
+
+<!-- 5 -->
+<section class="scene" id="s5" style="--accent:#2e7d32">
+  <div class="scene-head"><div class="num">5</div><h2>Image commands<small>The six you will actually be asked about</small></h2><button class="playbtn" type="button">▶ Play</button></div>
+  <div class="cmdlist">
+    <div class="cmdrow anim" style="--i:0"><code>docker build -t myapp:1.0 .</code><span>Build an image from a Dockerfile. <code class="inl">-t</code> gives it a name and tag; the final <code class="inl">.</code> means “the Dockerfile is in this folder.”</span></div>
+    <div class="cmdrow anim" style="--i:1"><code>docker pull nginx</code><span>Download an image from a registry (by default, Docker Hub) without running it.</span></div>
+    <div class="cmdrow anim" style="--i:2"><code>docker images</code><span>List all images stored on this machine, with their sizes.</span></div>
+    <div class="cmdrow anim" style="--i:3"><code>docker rmi myapp:1.0</code><span>Remove an image from this machine. (<code class="inl">rmi</code> = remove image.)</span></div>
+    <div class="cmdrow anim" style="--i:4"><code>docker tag myapp:1.0 aevi/myapp:1.0</code><span>Give an existing image an additional name — usually your registry username in front, ready for pushing.</span></div>
+    <div class="cmdrow anim" style="--i:5"><code>docker push aevi/myapp:1.0</code><span>Upload an image to a registry so other machines can pull it.</span></div>
+  </div>
+  <div class="code"><div class="cap">Terminal — a full build, list, push round trip</div><pre><span class="cm"># build it and name it</span>
+$ <span class="fn">docker</span> build -t myapp:1.0 .
+<span class="cm"># see it sitting on this machine</span>
+$ <span class="fn">docker</span> images
+<span class="cm"># tag it for your account, then upload it</span>
+$ <span class="fn">docker</span> tag myapp:1.0 aevi/myapp:1.0
+$ <span class="fn">docker</span> push aevi/myapp:1.0</pre></div>
+  <p>Notice the pattern in every Docker command: <code class="inl">docker</code> + <em>what you are working on</em> (image, container, volume, network) + <em>what to do</em> (build, pull, ls, rm). Once you see that shape, new commands stop being scary — you can guess most of them.</p>
+</section>
+
+<!-- 6 -->
+<section class="scene" id="s6" style="--accent:#7c4a21">
+  <div class="scene-head"><div class="num">6</div><h2>The Dockerfile<small>A text recipe that builds an image</small></h2><button class="playbtn" type="button">▶ Play</button></div>
+  <p>A <span class="term">Dockerfile</span> is a plain text file — no extension, capital D — that lists the steps to build an image, in order. <code class="inl">docker build</code> reads it top to bottom, and each instruction creates one layer of the image.</p>
+  <div class="cmdlist">
+    <div class="cmdrow anim" style="--i:0"><code>FROM</code><span>The starting point — which base image to build on. Always the first line. “Start from an image that already has Java in it.”</span></div>
+    <div class="cmdrow anim" style="--i:1"><code>WORKDIR</code><span>Sets the working folder inside the image. Later instructions happen in this folder, like doing a <code class="inl">cd</code> that sticks.</span></div>
+    <div class="cmdrow anim" style="--i:2"><code>COPY</code><span>Copies files from your machine into the image — your app files go in here.</span></div>
+    <div class="cmdrow anim" style="--i:3"><code>RUN</code><span>Runs a command <em>while building</em> the image — for example, installing something. Its result is baked into a layer.</span></div>
+    <div class="cmdrow anim" style="--i:4"><code>CMD</code><span>The command that runs <em>when a container starts</em> from this image — for example, starting your app. It does not run during the build.</span></div>
+  </div>
+  <p><strong>RUN vs CMD is the classic confusion.</strong> RUN happens once, at build time, on the builder's machine. CMD happens every time a container starts. Build time vs run time — that is the whole difference.</p>
+  <div class="code"><div class="cap">Dockerfile — a small, complete example for a Java app</div><pre><span class="cm"># start from an image that already contains Java 17</span>
+<span class="kw">FROM</span> <span class="str">eclipse-temurin:17</span>
+
+<span class="cm"># work inside /app in the image</span>
+<span class="kw">WORKDIR</span> /app
+
+<span class="cm"># copy the built jar file from my machine into the image</span>
+<span class="kw">COPY</span> myapp.jar app.jar
+
+<span class="cm"># when a container starts, run the app</span>
+<span class="kw">CMD</span> [<span class="str">"java"</span>, <span class="str">"-jar"</span>, <span class="str">"app.jar"</span>]</pre></div>
+  <p>Read it as a story: <em>start with Java, go to the /app folder, put my jar file in, and when someone runs this, start the app.</em> Four lines, one image.</p>
+</section>
+<!-- 7 -->
+<section class="scene" id="s7" style="--accent:#2f5aa6">
+  <div class="scene-head"><div class="num">7</div><h2>Running containers<small>docker run, flag by flag</small></h2><button class="playbtn" type="button">▶ Play</button></div>
+  <p><code class="inl">docker run</code> does two things in one step: it <strong>creates</strong> a container from an image and <strong>starts</strong> it. The image is the blueprint; <code class="inl">run</code> is the moment a real, living container appears.</p>
+  <div class="code"><div class="cap">Terminal — one run command, fully loaded</div><pre>$ <span class="fn">docker</span> run <span class="flag">-d</span> <span class="flag">-p</span> <span class="num2">8080:80</span> <span class="flag">--name</span> myweb nginx</pre></div>
+  <div class="cmdlist">
+    <div class="cmdrow anim" style="--i:0"><code>-d</code><span><strong>Detached.</strong> Run in the background and give me my terminal back. Without it, the container's output fills your screen and the terminal is busy until the container stops.</span></div>
+    <div class="cmdrow anim" style="--i:1"><code>-it</code><span><strong>Interactive terminal.</strong> <code class="inl">-i</code> keeps input open, <code class="inl">-t</code> gives a terminal screen. Together: “let me type into this container” — used with a shell like <code class="inl">/bin/bash</code>.</span></div>
+    <div class="cmdrow anim" style="--i:2"><code>-p 8080:80</code><span><strong>Port mapping.</strong> Connect a port on my machine to a port inside the container. Covered fully in Section 9.</span></div>
+    <div class="cmdrow anim" style="--i:3"><code>-v mydata:/data</code><span><strong>Volume.</strong> Attach storage that lives outside the container, so data survives. Covered fully in Section 10.</span></div>
+    <div class="cmdrow anim" style="--i:4"><code>--name myweb</code><span>Give the container a readable name you choose, instead of the random name Docker invents (like “happy_tesla”). Every later command can use this name.</span></div>
+  </div>
+  <div class="code"><div class="cap">Terminal — opening a shell inside a running container image</div><pre><span class="cm"># start an ubuntu container and step inside it</span>
+$ <span class="fn">docker</span> run <span class="flag">-it</span> ubuntu /bin/bash
+root@a1b2c3:/# <span class="cm"># you are now typing INSIDE the container</span></pre></div>
+  <p>So the command above reads: <em>run nginx in the background, let my port 8080 reach its port 80, and call it myweb.</em> If the image is not on your machine yet, <code class="inl">docker run</code> quietly pulls it first — create, then start.</p>
+</section>
+
+<!-- 8 -->
+<section class="scene" id="s8" style="--accent:#6d4c9f">
+  <div class="scene-head"><div class="num">8</div><h2>Container lifecycle<small>See it, stop it, start it, look inside it</small></h2><button class="playbtn" type="button">▶ Play</button></div>
+  <div class="stage">
+    <div class="chip anim" style="--i:0">run<small>created + started</small></div><span class="arrow anim" style="--i:1">→</span>
+    <div class="chip anim" style="--i:1">stop<small>paused, still exists</small></div><span class="arrow anim" style="--i:2">→</span>
+    <div class="chip anim" style="--i:2">start<small>running again</small></div><span class="arrow anim" style="--i:3">→</span>
+    <div class="chip anim" style="--i:3">rm<small>gone completely</small></div>
+  </div>
+  <div class="cmdlist">
+    <div class="cmdrow anim" style="--i:0"><code>docker ps</code><span>List containers that are <strong>running right now</strong>.</span></div>
+    <div class="cmdrow anim" style="--i:1"><code>docker ps -a</code><span>List <strong>all</strong> containers, running and stopped. (<code class="inl">-a</code> = all.) A stopped container still exists — it is just not running.</span></div>
+    <div class="cmdrow anim" style="--i:2"><code>docker stop myweb</code><span>Stop a running container, gently. The container still exists afterwards.</span></div>
+    <div class="cmdrow anim" style="--i:3"><code>docker start myweb</code><span>Start a stopped container again — the same container, not a new one.</span></div>
+    <div class="cmdrow anim" style="--i:4"><code>docker restart myweb</code><span>Stop and start in one command.</span></div>
+    <div class="cmdrow anim" style="--i:5"><code>docker rm myweb</code><span>Delete a stopped container completely, including its writable layer. This cannot be undone.</span></div>
+    <div class="cmdrow anim" style="--i:6"><code>docker logs myweb</code><span>See everything the container printed — the first place you look when a container misbehaves. Add <code class="inl">-f</code> to follow new output live.</span></div>
+    <div class="cmdrow anim" style="--i:7"><code>docker exec -it myweb /bin/bash</code><span>Open a terminal <em>inside an already-running</em> container, to look around. <code class="inl">exec</code> = run an extra command in it.</span></div>
+  </div>
+  <div class="note"><strong>stop vs rm — the distinction interviewers probe.</strong> <code class="inl">stop</code> is like switching a machine off: it is still there, and <code class="inl">start</code> brings it back. <code class="inl">rm</code> is throwing the machine away. And <code class="inl">run</code> vs <code class="inl">start</code>: <code class="inl">run</code> makes a <em>new</em> container from an image; <code class="inl">start</code> wakes an <em>existing</em> one.</div>
+</section>
+
+<!-- 9 -->
+<section class="scene" id="s9" style="--accent:#c2502e">
+  <div class="scene-head"><div class="num">9</div><h2>Port mapping<small>How the outside world reaches a container</small></h2><button class="playbtn" type="button">▶ Play</button></div>
+  <p>A <span class="term">port</span> is a numbered door on a machine. A web app inside a container might listen on port 80 — but that door is <em>inside</em> the container, and your browser is outside it. By default, nothing connects them.</p>
+  <div class="stage">
+    <div class="chip anim" style="--i:0">Your browser<small>localhost:8080</small></div><span class="arrow anim" style="--i:1">→</span>
+    <div class="chip anim" style="--i:1">Host port 8080<small>on your laptop</small></div><span class="arrow anim" style="--i:2">→</span>
+    <div class="chip anim" style="--i:2">Container port 80<small>where the app listens</small></div>
+  </div>
+  <div class="code"><div class="cap">The flag, decoded</div><pre>$ <span class="fn">docker</span> run <span class="flag">-p</span> <span class="num2">8080</span>:<span class="num2">80</span> nginx
+<span class="cm">#          └─ host port   └─ container port</span>
+<span class="cm">#          always HOST first, CONTAINER second</span></pre></div>
+  <p>So <code class="inl">-p 8080:80</code> means, in plain words: <strong>“when anything arrives at my laptop's port 8080, forward it to port 80 inside the container.”</strong> You open <code class="inl">localhost:8080</code> in your browser and see the app that thinks it is simply serving port 80.</p>
+  <ul>
+    <li>The <strong>container port</strong> (right side) is fixed by the app — the app chose to listen there.</li>
+    <li>The <strong>host port</strong> (left side) is your choice — pick any free port. That is how two containers can both use port 80 inside, mapped to 8080 and 8081 outside, with no clash.</li>
+    <li>No <code class="inl">-p</code>, no access from outside. The container can still talk to other containers (Section 11) — it is only <em>you</em> who cannot reach in.</li>
+  </ul>
+</section>
+
+<!-- 10 -->
+<section class="scene" id="s10" style="--accent:#5b7a29">
+  <div class="scene-head"><div class="num">10</div><h2>Volumes<small>Data that outlives the container</small></h2><button class="playbtn" type="button">▶ Play</button></div>
+  <p>Containers are <span class="term">temporary by design</span>. When a container is removed, its writable layer — everything it saved while running — is deleted with it. That is fine for an app, and a disaster for a database: delete the container, lose every record.</p>
+  <p>The fix: keep data <strong>outside</strong> the container, in a <span class="term">volume</span> — storage that Docker manages separately and plugs into the container at a folder. The container reads and writes that folder as if it were its own; remove the container, and the volume stays, ready to plug into the next container.</p>
+  <div class="two">
+    <div class="panel anim" style="--i:0"><h3>Named volume</h3><p>Docker creates and manages the storage. You refer to it by a name: <code class="inl">-v mydata:/var/lib/data</code>. Portable, tidy, the normal choice for databases.</p></div>
+    <div class="panel anim" style="--i:1"><h3>Bind mount</h3><p>A folder on <em>your machine</em> is plugged straight in: <code class="inl">-v /home/aevi/project:/app</code>. Edit a file on your laptop, the container sees it instantly. The normal choice while developing.</p></div>
+  </div>
+  <div class="cmdlist">
+    <div class="cmdrow anim" style="--i:0"><code>docker volume create mydata</code><span>Create a named volume before using it (run also creates one automatically if the name is new).</span></div>
+    <div class="cmdrow anim" style="--i:1"><code>docker volume ls</code><span>List all volumes on this machine.</span></div>
+    <div class="cmdrow anim" style="--i:2"><code>docker volume inspect mydata</code><span>Show details — including where the data physically sits on the host.</span></div>
+    <div class="cmdrow anim" style="--i:3"><code>docker volume rm mydata</code><span>Delete a volume and its data. The container using it must be gone first.</span></div>
+    <div class="cmdrow anim" style="--i:4"><code>docker volume prune</code><span>Delete all volumes not used by any container — a cleanup command. Careful: “unused” data is still data.</span></div>
+  </div>
+  <div class="code"><div class="cap">Terminal — a database whose data survives it</div><pre>$ <span class="fn">docker</span> run <span class="flag">-d</span> <span class="flag">--name</span> db <span class="flag">-v</span> mydata:/var/lib/mysql mysql
+$ <span class="fn">docker</span> rm <span class="flag">-f</span> db        <span class="cm"># container gone…</span>
+$ <span class="fn">docker</span> run <span class="flag">-d</span> <span class="flag">--name</span> db2 <span class="flag">-v</span> mydata:/var/lib/mysql mysql
+<span class="cm"># …new container, same volume, all records still there</span></pre></div>
+</section>
+
+<!-- 11 -->
+<section class="scene" id="s11" style="--accent:#0e7490">
+  <div class="scene-head"><div class="num">11</div><h2>Networking<small>How containers talk to each other</small></h2><button class="playbtn" type="button">▶ Play</button></div>
+  <p>Real apps are rarely one container: the app needs its database, the tests need the app. A Docker <span class="term">network</span> is the private wiring that lets containers find and talk to each other — usually by <em>container name</em>, like calling a person instead of dialling a number.</p>
+  <table>
+    <tr><th>Network type</th><th>What it means</th></tr>
+    <tr><td><strong>bridge</strong></td><td>The default. A private network on this one host. Containers on it can talk to each other; the outside world reaches them only through mapped ports (Section 9).</td></tr>
+    <tr><td><strong>host</strong></td><td>The container shares the host's network directly — no separate doors, the container's ports <em>are</em> the host's ports. Fast, but ports can clash.</td></tr>
+    <tr><td><strong>none</strong></td><td>No network at all. The container is completely isolated — useful for a job that must never talk to anything.</td></tr>
+    <tr><td><strong>overlay</strong></td><td>A network that stretches <em>across several hosts</em>, so containers on different machines act as if they were on one network. This is what Swarm uses (Section 14).</td></tr>
+  </table>
+  <div class="cmdlist">
+    <div class="cmdrow anim" style="--i:0"><code>docker network ls</code><span>List networks on this machine — you will always see bridge, host and none already there.</span></div>
+    <div class="cmdrow anim" style="--i:1"><code>docker network create appnet</code><span>Create your own bridge network. Best practice: one network per application.</span></div>
+    <div class="cmdrow anim" style="--i:2"><code>docker network connect appnet myweb</code><span>Plug a running container into a network, in addition to wherever it already is.</span></div>
+  </div>
+  <div class="code"><div class="cap">Terminal — app and database on one private network</div><pre>$ <span class="fn">docker</span> network create appnet
+$ <span class="fn">docker</span> run <span class="flag">-d</span> <span class="flag">--name</span> db <span class="flag">--network</span> appnet mysql
+$ <span class="fn">docker</span> run <span class="flag">-d</span> <span class="flag">--name</span> app <span class="flag">--network</span> appnet myapp
+<span class="cm"># inside "app", the database is reachable simply as host "db"</span></pre></div>
+</section>
+
+<!-- 12 -->
+<section class="scene" id="s12" style="--accent:#9d2c5f">
+  <div class="scene-head"><div class="num">12</div><h2>Docker Compose<small>Many containers, one file, one command</small></h2><button class="playbtn" type="button">▶ Play</button></div>
+  <p>Starting five containers means five long <code class="inl">docker run</code> commands, in the right order, with the right networks and volumes — every single time. <span class="term">Docker Compose</span> replaces all of that with one descriptive file, <code class="inl">docker-compose.yml</code>, that says what the whole application needs. Compose then creates the network, the volumes and every container for you.</p>
+  <div class="code"><div class="cap">docker-compose.yml — an app plus its database</div><pre><span class="prop">services</span>:
+  <span class="prop">app</span>:
+    <span class="prop">build</span>: .              <span class="cm"># build from the Dockerfile in this folder</span>
+    <span class="prop">ports</span>:
+      - <span class="str">"8080:80"</span>        <span class="cm"># my 8080 → container's 80</span>
+    <span class="prop">depends_on</span>:
+      - db               <span class="cm"># start the database first</span>
+  <span class="prop">db</span>:
+    <span class="prop">image</span>: mysql:8       <span class="cm"># use this ready-made image</span>
+    <span class="prop">volumes</span>:
+      - dbdata:/var/lib/mysql
+<span class="prop">volumes</span>:
+  <span class="prop">dbdata</span>:               <span class="cm"># the named volume from Section 10</span></pre></div>
+  <p>Read the file top to bottom and you can already see the whole system: an app built from my Dockerfile, reachable on 8080, started after a MySQL database whose data lives in a volume. That readability is the point of Compose.</p>
+  <div class="cmdlist">
+    <div class="cmdrow anim" style="--i:0"><code>docker compose up -d</code><span>Create and start <strong>everything</strong> in the file. <code class="inl">-d</code> = in the background, same as before.</span></div>
+    <div class="cmdrow anim" style="--i:1"><code>docker compose down</code><span>Stop everything and remove the containers and network it created. Volumes survive unless you add <code class="inl">-v</code>.</span></div>
+    <div class="cmdrow anim" style="--i:2"><code>docker compose ps</code><span>List just this application's containers and their state.</span></div>
+  </div>
+  <div class="note">Everything from the earlier sections reappears here as lines in a file — ports, volumes, networks, dependencies. Compose is not a new idea; it is all the old ideas, written down once.</div>
+</section>
+<!-- 13 -->
+<section class="scene" id="s13" style="--accent:#334e7a">
+  <div class="scene-head"><div class="num">13</div><h2>Registry &amp; Docker Hub<small>Where images live when they are not on your machine</small></h2><button class="playbtn" type="button">▶ Play</button></div>
+  <div class="stage">
+    <div class="chip anim" style="--i:0">Your machine<small>docker push ↑</small></div><span class="arrow anim" style="--i:1">⇅</span>
+    <div class="chip anim" style="--i:1">Registry<small>Docker Hub</small></div><span class="arrow anim" style="--i:2">⇅</span>
+    <div class="chip anim" style="--i:2">Any other machine<small>↓ docker pull</small></div>
+  </div>
+  <p>A <span class="term">registry</span> is a storage-and-sharing service for images — think of it as a library or warehouse for images, the way GitHub is a home for code. <span class="term">Docker Hub</span> is Docker's public registry, and the default one: when you pull <code class="inl">nginx</code> or <code class="inl">mysql</code> without saying where from, they come from Docker Hub. Companies also run private registries for their own images.</p>
+  <ul>
+    <li><code class="inl">docker pull user/name:tag</code> — download an image to this machine.</li>
+    <li><code class="inl">docker push user/name:tag</code> — upload an image (you must be logged in, and it must be tagged with your username first — Section 5).</li>
+  </ul>
+  <p><strong>How an image name is built</strong> — three parts, read right to left when debugging:</p>
+  <div class="code"><div class="cap">Anatomy of an image name</div><pre>aevi/myapp:1.0
+<span class="cm">└─ username    └─ image name    └─ tag</span>
+<span class="cm">   (whose)        (what)           (which version)</span></pre></div>
+  <p>The <span class="term">tag</span> is the version label after the colon — <code class="inl">1.0</code>, <code class="inl">8</code>, <code class="inl">17</code>. If you write no tag, Docker silently assumes <code class="inl">latest</code> — which sounds safe but is a real-world trap, because “latest” changes over time. Naming an exact tag means everyone runs the exact same image. Official images like <code class="inl">mysql:8</code> simply have no username in front.</p>
+</section>
+
+<!-- 14 -->
+<section class="scene" id="s14" style="--accent:#14666b">
+  <div class="scene-head"><div class="num">14</div><h2>Docker Swarm<small>Docker's built-in way to run containers on many machines · awareness level</small></h2><button class="playbtn" type="button">▶ Play</button></div>
+  <p>One machine running containers is Docker. Many machines cooperating to run containers — deciding which machine runs what, restarting things that fail, spreading the load — is called <span class="term">orchestration</span>. <span class="term">Docker Swarm</span> is the orchestrator built into Docker itself.</p>
+  <div class="stage">
+    <div class="chip anim" style="--i:0">Manager node<small>makes the decisions</small></div><span class="arrow anim" style="--i:1">→</span>
+    <div class="chip anim" style="--i:1">Worker node<small>runs containers</small></div>
+    <div class="chip anim" style="--i:2">Worker node<small>runs containers</small></div>
+    <div class="chip anim" style="--i:3">Worker node<small>runs containers</small></div>
+  </div>
+  <ul>
+    <li><strong>Manager node</strong> — the boss machine. It receives your instructions and assigns work. (A manager can also run containers, but its main job is deciding.)</li>
+    <li><strong>Worker node</strong> — a machine that simply runs the containers it is given.</li>
+    <li><strong>Service</strong> — instead of running one container, you declare a service: “run 3 copies of my app, always.” Swarm keeps that promise — if a copy dies, it starts another. Those copies are called replicas.</li>
+  </ul>
+  <div class="cmdlist">
+    <div class="cmdrow anim" style="--i:0"><code>docker swarm init</code><span>Turn this machine into a swarm manager. It prints a join command for other machines.</span></div>
+    <div class="cmdrow anim" style="--i:1"><code>docker swarm join --token …</code><span>Run on another machine (with the token the manager printed) to add it as a worker.</span></div>
+    <div class="cmdrow anim" style="--i:2"><code>docker service create --name web nginx</code><span>Start a service across the swarm instead of one container on one machine.</span></div>
+    <div class="cmdrow anim" style="--i:3"><code>docker service ls</code><span>List services and how many replicas of each are running.</span></div>
+    <div class="cmdrow anim" style="--i:4"><code>docker service scale web=5</code><span>Change the promise: now keep 5 copies of web running. Swarm starts or stops copies to match.</span></div>
+  </div>
+  <div class="note"><strong>Awareness level is enough here.</strong> Know that Swarm exists, that it is built into Docker, and what manager, worker and service mean. In most interviews, naming it correctly and contrasting it with Kubernetes (next section) is the whole expectation.</div>
+</section>
+
+<!-- 15 -->
+<section class="scene" id="s15" style="--accent:#4a6572">
+  <div class="scene-head"><div class="num">15</div><h2>Kubernetes basics<small>The bigger orchestrator · know what these words mean, nothing more</small></h2><button class="playbtn" type="button">▶ Play</button></div>
+  <p><span class="term">Kubernetes</span> (often shortened to <strong>K8s</strong> — K, then 8 letters, then s) does the same job as Swarm — orchestration across many machines — at much larger scale, and it is the industry standard. It is a separate system from Docker, not a Docker feature, though it works with containers. <strong>For your interviews: know what these five words mean, nothing more.</strong></p>
+  <div class="cmdlist">
+    <div class="cmdrow anim" style="--i:0"><code>Cluster</code><span>The whole group of machines Kubernetes manages, acting as one system.</span></div>
+    <div class="cmdrow anim" style="--i:1"><code>Node</code><span>One machine in the cluster — the same idea as Swarm's worker/manager machines.</span></div>
+    <div class="cmdrow anim" style="--i:2"><code>Pod</code><span>The smallest unit Kubernetes runs. A pod holds one container (sometimes a few that must live together). You never run a bare container in Kubernetes — always a pod.</span></div>
+    <div class="cmdrow anim" style="--i:3"><code>Deployment</code><span>A declaration: “keep this many copies (replicas) of this pod running.” If a pod dies, the deployment replaces it — Swarm's service idea, in Kubernetes words.</span></div>
+    <div class="cmdrow anim" style="--i:4"><code>Service</code><span>A stable address and door in front of a set of pods. Pods come and go and change addresses; the service stays fixed, so callers always know where to knock. (Same word as Swarm's “service”, different meaning — a favourite interview trap.)</span></div>
+  </div>
+  <div class="code"><div class="cap">Terminal — kubectl, the Kubernetes command tool</div><pre><span class="cm"># list the pods and what state they are in</span>
+$ <span class="fn">kubectl</span> get pods
+<span class="cm"># list the services (the stable doors)</span>
+$ <span class="fn">kubectl</span> get services
+<span class="cm"># create/update everything described in a file</span>
+$ <span class="fn">kubectl</span> apply <span class="flag">-f</span> app.yaml</pre></div>
+  <p><strong>Docker vs Swarm vs Kubernetes, in one breath:</strong> Docker runs containers on one machine. Swarm orchestrates them across machines, simply, built into Docker. Kubernetes orchestrates them across machines at large scale, with far more power and far more complexity. Most large companies use Kubernetes; Swarm survives in smaller setups.</p>
+</section>
+
+<!-- 16 -->
+<section class="scene" id="s16" style="--accent:#9e3b2e">
+  <div class="scene-head"><div class="num">16</div><h2>Docker in an SDET interview<small>Where a tester actually meets Docker</small></h2><button class="playbtn" type="button">▶ Play</button></div>
+  <p>You do not need Docker to be your job. You need to recognise the three places it touches a tester's job — because interviewers ask about Docker precisely there.</p>
+  <div class="cmdlist">
+    <div class="cmdrow anim" style="--i:0"><code>1 · The test environment</code><span>The application under test is given to QA as containers. You start the whole environment with one Compose file (Section 12) instead of installing five things by hand — and your environment now matches the developer's, so “works on my machine” arguments end.</span></div>
+    <div class="cmdrow anim" style="--i:1"><code>2 · Selenium Grid in containers</code><span>Selenium Grid needs a hub plus browser nodes. Each browser — Chrome, Firefox — can run as a container, and nodes can be scaled up with Compose or an orchestrator: need 10 Chrome nodes for parallel execution, declare 10 replicas. Clean browsers, identical every run, thrown away after.</span></div>
+    <div class="cmdrow anim" style="--i:2"><code>3 · CI pipelines</code><span>In a CI pipeline (for example Jenkins), each stage often runs inside a container with the exact tools it needs — the right Java version, the right browser — so the pipeline behaves the same on every agent machine, and your test stage is one container among them.</span></div>
+  </div>
+  <div class="say"><div class="lbl">Say it exactly like this</div>“I haven't used Docker in my project. I understand the concepts and the commands — images, containers, Dockerfile, volumes, Compose — and I know where a tester meets Docker: test environments, Selenium Grid, and CI pipelines.”</div>
+  <p>That answer works because it is true, specific, and shows you know where the boundary of your knowledge is. Claiming project experience you cannot defend collapses at the second follow-up question; this answer has nothing to collapse.</p>
+</section>
+
+<!-- 17 -->
+<section class="scene" id="s17" style="--accent:#4f6b4f">
+  <div class="scene-head"><div class="num">17</div><h2>Quick-revision grid<small>Twenty terms, one line each — revise the night before</small></h2><button class="playbtn" type="button">▶ Play</button></div>
+  <div class="grid">
+    <div class="gitem anim" style="--i:0"><b>Image</b><span>Read-only blueprint from which containers are created.</span></div>
+    <div class="gitem anim" style="--i:1"><b>Container</b><span>A running instance of an image — the app, alive, in its sealed box.</span></div>
+    <div class="gitem anim" style="--i:2"><b>Dockerfile</b><span>Text recipe of build steps; each instruction becomes a layer.</span></div>
+    <div class="gitem anim" style="--i:3"><b>Layer</b><span>One step of an image, stacked; cached when unchanged, shared between images.</span></div>
+    <div class="gitem anim" style="--i:4"><b>Registry</b><span>A service that stores images for pulling and pushing. Docker Hub is the public one.</span></div>
+    <div class="gitem anim" style="--i:5"><b>Tag</b><span>An image's version label — the part after the colon, like :1.0. No tag means :latest.</span></div>
+    <div class="gitem anim" style="--i:6"><b>Volume</b><span>Storage outside the container, so data survives the container's removal.</span></div>
+    <div class="gitem anim" style="--i:7"><b>Bind mount</b><span>A folder from your own machine plugged directly into a container.</span></div>
+    <div class="gitem anim" style="--i:8"><b>Port mapping</b><span>-p host:container — forwarding a host port to a container port.</span></div>
+    <div class="gitem anim" style="--i:9"><b>Bridge</b><span>The default private network for containers on one host.</span></div>
+    <div class="gitem anim" style="--i:10"><b>Overlay</b><span>A network stretched across several hosts; used by Swarm.</span></div>
+    <div class="gitem anim" style="--i:11"><b>Compose</b><span>Running a multi-container app from one docker-compose.yml file.</span></div>
+    <div class="gitem anim" style="--i:12"><b>Hypervisor</b><span>Software that creates virtual machines by pretending to be hardware.</span></div>
+    <div class="gitem anim" style="--i:13"><b>Kernel</b><span>The OS core containers share with the host — why they are light and fast.</span></div>
+    <div class="gitem anim" style="--i:14"><b>Detached (-d)</b><span>Running a container in the background, terminal free.</span></div>
+    <div class="gitem anim" style="--i:15"><b>Orchestration</b><span>Managing containers across many machines: placement, restarts, scaling.</span></div>
+    <div class="gitem anim" style="--i:16"><b>Swarm</b><span>Docker's built-in orchestrator — managers decide, workers run, services declare replicas.</span></div>
+    <div class="gitem anim" style="--i:17"><b>Pod</b><span>Kubernetes' smallest running unit — wraps one container (or a few inseparable ones).</span></div>
+    <div class="gitem anim" style="--i:18"><b>Deployment (K8s)</b><span>A declaration of how many pod replicas must stay running.</span></div>
+    <div class="gitem anim" style="--i:19"><b>kubectl</b><span>The command-line tool for talking to a Kubernetes cluster.</span></div>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="scene" id="s18" style="--accent:#8a6d1b">
+  <div class="scene-head"><div class="num">18</div><h2>Six SDET interview answers<small>Short, honest, awareness-level — practise these out loud</small></h2><button class="playbtn" type="button">▶ Play</button></div>
+  <div class="qa anim" style="--i:0"><h3><span>Q1.</span> Docker vs a virtual machine?</h3><p>“A VM carries a full guest operating system for every app, created by a hypervisor, so VMs are heavy and take minutes to start. Containers share the host OS kernel and carry only the app and its libraries, so they are megabytes in size and start in seconds. The trade-off is that a VM isolates more strongly.”</p></div>
+  <div class="qa anim" style="--i:1"><h3><span>Q2.</span> Image vs container?</h3><p>“An image is a read-only template — like a class in Java. A container is a running instance of that image — like an object. One image can create many containers, and each container adds its own thin writable layer on top of the image.”</p></div>
+  <div class="qa anim" style="--i:2"><h3><span>Q3.</span> What is a Dockerfile?</h3><p>“A plain text file of instructions for building an image. FROM picks the base image, WORKDIR sets the folder, COPY brings my files in, RUN executes commands at build time, and CMD sets the command that runs when a container starts. Each instruction becomes one layer of the image.”</p></div>
+  <div class="qa anim" style="--i:3"><h3><span>Q4.</span> What happens when you run docker run?</h3><p>“Docker first checks whether the image exists locally; if not, it pulls it from the registry. Then it creates a container from the image — read-only image layers plus a writable layer — connects the network and any ports or volumes I specified, and starts the container's main command.”</p></div>
+  <div class="qa anim" style="--i:4"><h3><span>Q5.</span> A container is deleted. How does its data survive?</h3><p>“By not keeping the data in the container. Anything written in the container's own layer is deleted with it, so we mount a volume — storage managed outside the container — or a bind mount of a host folder. Delete the container, start a new one with the same volume, and the data is still there. That is how databases are run in Docker.”</p></div>
+  <div class="qa anim" style="--i:5"><h3><span>Q6.</span> Docker vs Kubernetes?</h3><p>“Docker runs containers on a single machine. Kubernetes is an orchestrator: it runs containers across a cluster of machines, keeps the declared number of pod replicas alive, and gives them stable service addresses. Docker's own equivalent is Swarm, which is simpler and built in. My knowledge of both orchestrators is at awareness level — I know the concepts and the main commands; I haven't operated them in a project.”</p></div>
+  <div class="note"><strong>Your closing line for any Docker question that goes deeper than this:</strong> “That's beyond what I've studied so far — my Docker knowledge is conceptual at this stage.” Interviewers respect a clean boundary far more than a bluff.</div>
+</section>
+
+<footer>Created with ♡ by Aevi</footer>
+</div>
+
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.scene').forEach(function(scene){
+    var btn = scene.querySelector('.playbtn');
+    if(!btn) return;
+    btn.addEventListener('click', function(){
+      if(reduce){ btn.textContent = '↺ Replay'; return; }
+      scene.classList.remove('playing');
+      void scene.offsetWidth;
+      scene.classList.add('playing');
+      btn.textContent = '↺ Replay';
+      window.setTimeout(function(){ scene.classList.remove('playing'); }, 4200);
+    });
+  });
+})();
+</script>
+</body>
+</html>
