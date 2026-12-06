@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Java Collections Framework — Study Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f0; --surface:#ffffff; --surface2:#e6ebe8; --ink:#17201c; --muted:#4d5a54; --line:#cdd6d1;
+  --code-bg:#1e1e1e; --code-ink:#d4d4d4;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#12161a; --surface:#1b2127; --surface2:#242c34; --ink:#e9eef2; --muted:#a9b6bf; --line:#333e47; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.65}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px 40px}
+.hero{padding:38px 0 8px}
+.hero .kicker{font-size:.82rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0e7c7b}
+.hero h1{font-size:clamp(2.25rem,7.5vw,3.4rem);line-height:1.08;margin:.25em 0 .3em;font-weight:800;letter-spacing:-.02em}
+.hero p.lede{font-size:1.08rem;color:var(--muted);max-width:62ch;margin:0 0 14px}
+.honest{background:var(--surface);border:1px solid var(--line);border-left:5px solid #b45309;border-radius:10px;padding:12px 16px;font-size:.95rem}
+.honest strong{color:#b45309}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 6px}
+nav.toc a{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:.86rem;font-weight:600}
+nav.toc a:hover{border-color:var(--ink)}
+.scene{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:var(--radius);padding:22px 20px 24px;margin:22px 0;overflow:hidden}
+.scene-head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.num{flex:0 0 auto;width:44px;height:44px;border-radius:12px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem}
+.scene-head h2{margin:0;font-size:1.62rem;line-height:1.25;font-weight:800;flex:1 1 220px;border-bottom:3px solid color-mix(in srgb,var(--accent) 55%,transparent);padding-bottom:7px}
+.scene-head h2 small{display:block;font-size:.95rem;font-weight:600;color:var(--muted);margin-top:3px}
+.scene p{margin:.7em 0}
+.scene ul{margin:.5em 0;padding-left:1.3em}
+.scene li{margin:.35em 0}
+.scene>ul>li::marker{color:var(--accent);font-weight:800}
+.scene ul ul>li::marker{color:color-mix(in srgb,var(--accent) 62%,#fff)}
+.scene ul ul ul>li::marker{color:color-mix(in srgb,var(--accent) 38%,var(--muted))}
+.scene ul ul{margin:.3em 0 .3em .35em;padding-left:1.15em;border-left:2px solid color-mix(in srgb,var(--accent) 45%,var(--line));list-style-type:circle;font-size:.94em}
+.scene ul ul ul{list-style-type:square;border-left:2px solid color-mix(in srgb,var(--accent) 20%,var(--line));font-size:.95em}
+.term{font-weight:700;color:var(--accent)}
+code.inl{font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--surface2);padding:1px 6px;border-radius:5px;font-size:.88em}
+.code{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:16px 16px 14px;margin:14px 0;overflow-x:auto;font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace;font-size:.86rem;line-height:1.6}
+.code pre{margin:0;white-space:pre}
+.code .cap{font-family:"Plus Jakarta Sans",sans-serif;font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#9cdcfe;margin-bottom:8px}
+.kw{color:#569cd6}.str{color:#ce9178}.cm{color:#6a9955}.fn{color:#dcdcaa}.num2{color:#b5cea8}.prop{color:#9cdcfe}.flag{color:#c586c0}
+.note{border-radius:10px;background:var(--surface2);padding:12px 16px;font-size:.94rem;margin:14px 0}
+footer{text-align:center;color:var(--muted);padding:26px 0 10px;font-size:.95rem}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">Java · Collections Framework · Source: Ez Tech Explains carousel</div>
+  <h1>Java Collections Framework</h1>
+  <p class="lede">Lists, Sets, Maps, Queues — what each one is for, how it behaves, and the questions interviewers actually ask. Java 17 code throughout.</p>
+  <div class="honest"><strong>The one idea:</strong> an array holds a fixed number of one type and does almost nothing for you. Collections are ready-made data structures that <strong>grow, search, sort, remove duplicates and pair keys with values</strong> — you pick the one whose behaviour matches your problem.</div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#s1">1 · The map</a><a href="#s2">2 · List</a><a href="#s3">3 · Set</a><a href="#s4">4 · Map</a><a href="#s5">5 · Queue &amp; Deque</a><a href="#s6">6 · Iteration &amp; sorting</a><a href="#s7">7 · Selenium + rapid-fire</a>
+</nav>
+
+<!-- 1 -->
+<section class="scene" id="s1" style="--accent:#0e7c7b">
+  <div class="scene-head"><div class="num">1</div><h2>The Framework Map<small>Two families — Collection and Map</small></h2></div>
+  <ul>
+    <li><strong>Why collections exist</strong>
+      <ul>
+        <li>Arrays are fixed-size, hold one type, and offer no search / sort / insert help</li>
+        <li>Collections grow and shrink automatically and come with the operations built in</li>
+      </ul>
+    </li>
+    <li><strong>The <span class="term">Collection</span> family — single values</strong>
+      <ul>
+        <li><span class="term">List</span> — ordered, index-based, duplicates allowed (ArrayList, LinkedList)</li>
+        <li><span class="term">Set</span> — no duplicates (HashSet, LinkedHashSet, TreeSet)</li>
+        <li><span class="term">Queue / Deque</span> — process elements in order (ArrayDeque, PriorityQueue)</li>
+      </ul>
+    </li>
+    <li><strong>The <span class="term">Map</span> family — key → value pairs</strong>
+      <ul>
+        <li>Map is <em>not</em> a Collection — it stores pairs, not single values</li>
+        <li>Keys are unique; values may repeat (HashMap, LinkedHashMap, TreeMap)</li>
+      </ul>
+    </li>
+    <li><strong>Generics and type safety</strong>
+      <ul>
+        <li><code class="inl">List&lt;String&gt;</code> — the <code class="inl">&lt;String&gt;</code> is a promise checked at compile time: only strings go in, so no casting and no surprise objects at runtime</li>
+        <li>Collections hold objects, not primitives — <code class="inl">int</code> is stored as its wrapper <code class="inl">Integer</code> (autoboxing converts automatically)</li>
+      </ul>
+    </li>
+  </ul>
+  <div class="code"><div class="cap">The four shapes, in one look</div><pre><span class="kw">import</span> java.util.*;
+
+List&lt;String&gt; list = <span class="kw">new</span> <span class="fn">ArrayList&lt;&gt;</span>();   <span class="cm">// ordered, duplicates OK</span>
+Set&lt;String&gt; set = <span class="kw">new</span> <span class="fn">HashSet&lt;&gt;</span>();       <span class="cm">// no duplicates</span>
+Map&lt;String, Integer&gt; map = <span class="kw">new</span> <span class="fn">HashMap&lt;&gt;</span>(); <span class="cm">// key -> value</span>
+Queue&lt;String&gt; queue = <span class="kw">new</span> <span class="fn">ArrayDeque&lt;&gt;</span>();  <span class="cm">// first in, first out</span></pre></div>
+</section>
+
+<!-- 2 -->
+<section class="scene" id="s2" style="--accent:#2563eb">
+  <div class="scene-head"><div class="num">2</div><h2>List — ArrayList &amp; LinkedList<small>Ordered, index-based, duplicates allowed</small></h2></div>
+  <ul>
+    <li><strong><span class="term">ArrayList</span> — a resizable array</strong>
+      <ul>
+        <li>Stores elements in one continuous array; when it fills, a bigger array replaces it</li>
+        <li><code class="inl">get(index)</code> is instant — it calculates the address directly</li>
+        <li>Insert/remove in the middle is slow — everything after the gap must shift</li>
+        <li>The default choice: most real code reads far more than it inserts</li>
+      </ul>
+    </li>
+    <li><strong><span class="term">LinkedList</span> — a chain of nodes</strong>
+      <ul>
+        <li>Each element sits in a node holding the value plus links to the previous and next node</li>
+        <li>Insert/remove is fast <em>once you are at the spot</em> — just re-link the neighbours</li>
+        <li><code class="inl">get(index)</code> is slow — it must walk the chain from an end to reach the middle</li>
+      </ul>
+    </li>
+    <li><strong>The trade-off in one line</strong>
+      <ul>
+        <li>ArrayList = fast reading by index, slow middle surgery</li>
+        <li>LinkedList = fast surgery at a known spot, slow reaching that spot</li>
+      </ul>
+    </li>
+  </ul>
+  <div class="code"><div class="cap">List basics</div><pre>List&lt;String&gt; names = <span class="kw">new</span> <span class="fn">ArrayList&lt;&gt;</span>();
+names.<span class="fn">add</span>(<span class="str">"Asha"</span>);
+names.<span class="fn">add</span>(<span class="str">"Ravi"</span>);
+names.<span class="fn">add</span>(<span class="str">"Asha"</span>);        <span class="cm">// duplicate allowed</span>
+System.out.println(names.<span class="fn">get</span>(<span class="num2">1</span>));  <span class="cm">// Ravi</span>
+names.<span class="fn">remove</span>(<span class="str">"Asha"</span>);       <span class="cm">// removes the FIRST Asha only</span>
+System.out.println(names.<span class="fn">size</span>());   <span class="cm">// 2</span></pre></div>
+</section>
+
+<!-- 3 -->
+<section class="scene" id="s3" style="--accent:#7c3aed">
+  <div class="scene-head"><div class="num">3</div><h2>Set — No Duplicates<small>HashSet, LinkedHashSet, TreeSet</small></h2></div>
+  <ul>
+    <li><strong><span class="term">HashSet</span> — uniqueness, no order</strong>
+      <ul>
+        <li>Adding the same element twice changes nothing — the second add is silently ignored</li>
+        <li>Backed by a HashMap: elements are stored by their hash, so lookup is very fast</li>
+        <li>Iteration order is <em>not</em> the order you inserted — never rely on it</li>
+      </ul>
+    </li>
+    <li><strong><span class="term">LinkedHashSet</span> — uniqueness + insertion order</strong>
+      <ul>
+        <li>Same uniqueness as HashSet, but remembers the order elements arrived</li>
+      </ul>
+    </li>
+    <li><strong><span class="term">TreeSet</span> — uniqueness + sorted order</strong>
+      <ul>
+        <li>Elements come out sorted (natural order, or a Comparator you supply)</li>
+        <li>Slightly slower — it must maintain the sorting on every insert</li>
+      </ul>
+    </li>
+    <li><strong>equals() and hashCode() — how a Set judges "same"</strong>
+      <ul>
+        <li><code class="inl">hashCode()</code> picks the bucket; <code class="inl">equals()</code> confirms the match inside it</li>
+        <li>The contract: if two objects are equal by <code class="inl">equals()</code>, their hashCodes <strong>must</strong> be equal</li>
+        <li>For your own classes in a Set or as Map keys, override <strong>both</strong> — overriding only one breaks duplicate detection</li>
+      </ul>
+    </li>
+  </ul>
+  <div class="code"><div class="cap">Three sets, same input</div><pre>Set&lt;Integer&gt; hash = <span class="kw">new</span> <span class="fn">HashSet&lt;&gt;</span>();
+Set&lt;Integer&gt; linked = <span class="kw">new</span> <span class="fn">LinkedHashSet&lt;&gt;</span>();
+Set&lt;Integer&gt; tree = <span class="kw">new</span> <span class="fn">TreeSet&lt;&gt;</span>();
+<span class="cm">// add 30, 10, 20, 10 to each</span>
+<span class="cm">// hash   -> some order, 10 appears once</span>
+<span class="cm">// linked -> 30, 10, 20   (insertion order)</span>
+<span class="cm">// tree   -> 10, 20, 30   (sorted)</span></pre></div>
+</section>
+
+<!-- 4 -->
+<section class="scene" id="s4" style="--accent:#15803d">
+  <div class="scene-head"><div class="num">4</div><h2>Map — Key → Value<small>HashMap, LinkedHashMap, TreeMap</small></h2></div>
+  <ul>
+    <li><strong><span class="term">HashMap</span> — fast lookup by key</strong>
+      <ul>
+        <li><code class="inl">put(key, value)</code> stores; <code class="inl">get(key)</code> fetches; putting the same key again <em>replaces</em> the value</li>
+        <li>Inside: the key's <code class="inl">hashCode()</code> chooses a bucket; collisions share a bucket as a small list (a tree if it grows long)</li>
+        <li>One <code class="inl">null</code> key is allowed, and any number of <code class="inl">null</code> values</li>
+        <li>No order guarantee</li>
+      </ul>
+    </li>
+    <li><strong>Iterating a Map — entrySet()</strong>
+      <ul>
+        <li>A Map cannot be looped directly; loop its <code class="inl">entrySet()</code> (key+value pairs), <code class="inl">keySet()</code> (keys), or <code class="inl">values()</code></li>
+        <li><code class="inl">getOrDefault(key, fallback)</code> handles missing keys cleanly; <code class="inl">containsKey()</code> checks before you fetch</li>
+      </ul>
+    </li>
+    <li><strong>The other two Maps</strong>
+      <ul>
+        <li><span class="term">LinkedHashMap</span> — HashMap + insertion order preserved</li>
+        <li><span class="term">TreeMap</span> — keys always sorted; no <code class="inl">null</code> key allowed</li>
+      </ul>
+    </li>
+    <li><strong>The mutable-key trap</strong>
+      <ul>
+        <li>If you change a key object after putting it in the map, its hash changes — the entry is still inside, but <code class="inl">get()</code> can no longer find it</li>
+        <li>That is why good keys are immutable — String and Integer are safe by design</li>
+      </ul>
+    </li>
+  </ul>
+  <div class="code"><div class="cap">HashMap in action</div><pre>Map&lt;String, Integer&gt; marks = <span class="kw">new</span> <span class="fn">HashMap&lt;&gt;</span>();
+marks.<span class="fn">put</span>(<span class="str">"Asha"</span>, <span class="num2">88</span>);
+marks.<span class="fn">put</span>(<span class="str">"Ravi"</span>, <span class="num2">76</span>);
+marks.<span class="fn">put</span>(<span class="str">"Asha"</span>, <span class="num2">91</span>);   <span class="cm">// replaces 88</span>
+
+<span class="kw">for</span> (Map.Entry&lt;String, Integer&gt; e : marks.<span class="fn">entrySet</span>()) {
+    System.out.println(e.<span class="fn">getKey</span>() + <span class="str">" = "</span> + e.<span class="fn">getValue</span>());
+}</pre></div>
+</section>
+
+<!-- 5 -->
+<section class="scene" id="s5" style="--accent:#ea580c">
+  <div class="scene-head"><div class="num">5</div><h2>Queue &amp; Deque<small>First-in-first-out — and its double-ended cousin</small></h2></div>
+  <ul>
+    <li><strong><span class="term">Queue</span> — line at a counter</strong>
+      <ul>
+        <li>Elements enter at the tail and leave from the head — FIFO</li>
+        <li>Two flavours of each operation: <code class="inl">offer()</code> / <code class="inl">poll()</code> / <code class="inl">peek()</code> return a safe value (<code class="inl">false</code>/<code class="inl">null</code>) when the queue is empty; <code class="inl">add()</code> / <code class="inl">remove()</code> / <code class="inl">element()</code> throw an exception instead</li>
+      </ul>
+    </li>
+    <li><strong><span class="term">ArrayDeque</span> — the default queue</strong>
+      <ul>
+        <li>A Deque works at <em>both</em> ends: <code class="inl">addFirst</code>, <code class="inl">addLast</code>, <code class="inl">pollFirst</code>, <code class="inl">pollLast</code></li>
+        <li>Faster than LinkedList for queue work, and the recommended stack replacement too (<code class="inl">push</code>/<code class="inl">pop</code>)</li>
+        <li>No <code class="inl">null</code> elements allowed</li>
+      </ul>
+    </li>
+    <li><strong><span class="term">PriorityQueue</span> — NOT a queue line</strong>
+      <ul>
+        <li>Elements leave by <em>priority</em> (smallest first by default), not by arrival — a heap sits underneath</li>
+        <li><code class="inl">peek()</code>/<code class="inl">poll()</code> always give the highest-priority element; the rest of the queue is <em>not</em> sorted when you iterate it</li>
+      </ul>
+    </li>
+    <li><strong>Choosing</strong>
+      <ul>
+        <li>Plain FIFO or a stack → ArrayDeque</li>
+        <li>"Always process the most urgent first" → PriorityQueue</li>
+      </ul>
+    </li>
+  </ul>
+  <div class="code"><div class="cap">PriorityQueue breaks FIFO — on purpose</div><pre>Queue&lt;Integer&gt; pq = <span class="kw">new</span> <span class="fn">PriorityQueue&lt;&gt;</span>();
+pq.<span class="fn">offer</span>(<span class="num2">30</span>); pq.<span class="fn">offer</span>(<span class="num2">10</span>); pq.<span class="fn">offer</span>(<span class="num2">20</span>);
+System.out.println(pq.<span class="fn">poll</span>());  <span class="cm">// 10 — smallest first, not first-in</span></pre></div>
+</section>
+
+<!-- 6 -->
+<section class="scene" id="s6" style="--accent:#db2777">
+  <div class="scene-head"><div class="num">6</div><h2>Iteration &amp; Sorting<small>Looping safely, ordering deliberately</small></h2></div>
+  <ul>
+    <li><strong>Three ways to walk a collection</strong>
+      <ul>
+        <li>Index loop — Lists only, when you need the position</li>
+        <li>Enhanced for-each — the everyday default for reading</li>
+        <li><span class="term">Iterator</span> — the only safe way to <em>remove while looping</em></li>
+      </ul>
+    </li>
+    <li><strong>The removal trap</strong>
+      <ul>
+        <li>Removing from a list inside a for-each loop throws <code class="inl">ConcurrentModificationException</code> — the loop detects the structure changed under it (this is "fail-fast" behaviour)</li>
+        <li>Use <code class="inl">iterator.remove()</code> — the iterator expects its own removals</li>
+      </ul>
+    </li>
+    <li><strong>Sorting</strong>
+      <ul>
+        <li><code class="inl">Collections.sort(list)</code> — sorts in place using natural order</li>
+        <li><span class="term">Comparable</span> — the class itself defines its one natural order (<code class="inl">compareTo</code>)</li>
+        <li><span class="term">Comparator</span> — an outside rule, so one class can have many sort orders (by name, by marks, by date…)</li>
+      </ul>
+    </li>
+  </ul>
+  <div class="code"><div class="cap">Safe removal + a custom sort</div><pre>Iterator&lt;String&gt; it = names.<span class="fn">iterator</span>();
+<span class="kw">while</span> (it.<span class="fn">hasNext</span>()) {
+    <span class="kw">if</span> (it.<span class="fn">next</span>().<span class="fn">startsWith</span>(<span class="str">"R"</span>)) it.<span class="fn">remove</span>();  <span class="cm">// safe</span>
+}
+
+names.<span class="fn">sort</span>(Comparator.<span class="fn">comparingInt</span>(String::length)); <span class="cm">// by length</span></pre></div>
+</section>
+
+<!-- 7 -->
+<section class="scene" id="s7" style="--accent:#b45309">
+  <div class="scene-head"><div class="num">7</div><h2>Collections in Selenium + Rapid-Fire<small>Where this meets your day job — and the interview</small></h2></div>
+  <ul>
+    <li><strong>You already use Collections at work</strong>
+      <ul>
+        <li><code class="inl">driver.findElements(...)</code> returns a <code class="inl">List&lt;WebElement&gt;</code> — that is why you can loop over menu items, table rows and search results</li>
+        <li>Window handles come back as a <code class="inl">Set&lt;String&gt;</code> — unique IDs, no order: exactly Set behaviour</li>
+        <li>Test data in a <code class="inl">Map</code> — field name → value — is the shape of most data-driven tests</li>
+        <li>Removing duplicates from a list of policy numbers or dropdown options: pour the List into a HashSet</li>
+      </ul>
+    </li>
+    <li><strong>Rapid-fire — the questions that actually get asked</strong>
+      <ul>
+        <li><span class="term">ArrayList vs LinkedList?</span> — array vs chain: fast index reads vs fast insert/remove at a known spot</li>
+        <li><span class="term">How does HashMap work?</span> — key's hashCode picks the bucket, equals confirms; collisions share the bucket</li>
+        <li><span class="term">Why override both equals and hashCode?</span> — the contract: equal objects must hash equal, or Sets/Maps lose them</li>
+        <li><span class="term">HashSet vs TreeSet?</span> — unordered and fast vs always sorted</li>
+        <li><span class="term">Fail-fast vs fail-safe?</span> — fail-fast iterators throw ConcurrentModificationException on outside change; fail-safe ones (CopyOnWriteArrayList) work on a copy</li>
+        <li><span class="term">Remove duplicates from a list, keep order?</span> — pour it into a LinkedHashSet, pour it back</li>
+      </ul>
+    </li>
+  </ul>
+  <div class="note"><strong>Source:</strong> built from the "Java Collections Framework" carousel by Ez Tech Explains (Facebook, 4 Dec 2026), rewritten in my own words with Selenium connections added. Code checked against Java 17 behaviour.</div>
+</section>
+
+<footer>Created with ♡ by Aevi</footer>
+
+</div>
+</body>
+</html>
