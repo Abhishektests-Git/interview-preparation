@@ -1,0 +1,650 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>System Design Course Notes</title>
+<style>
+@page{size:A4;margin:18mm 15mm;@bottom-center{content:"System Design Course Notes · page " counter(page) " of " counter(pages);color:#6b7280;font-size:9pt}}
+body{font-family:system-ui,'Segoe UI',Arial,sans-serif;background:#0f172a;color:#e5e7eb;max-width:920px;margin:0 auto;padding:30px 22px;line-height:1.55}
+h1{color:#f9fafb;font-size:30px;margin-bottom:4px}.sub{color:#9ca3af}
+h2.module{color:#f9fafb;border-bottom:2px solid #334155;padding-bottom:6px;margin-top:44px}
+h3{margin:0 0 8px;font-size:20px}
+section{background:#111827;border:1px solid #1f2937;border-left:5px solid var(--a);border-radius:12px;padding:18px 22px;margin:18px 0}
+ul{padding-left:22px;margin:6px 0}li{margin:7px 0}li li{font-size:.94em;color:#cbd5e1}li li li{font-size:.9em;color:#94a3b8}
+li::marker{color:var(--a)}li li::marker{color:#94a3b8}
+code{background:#0d1117;color:#79c0ff;padding:1px 6px;border-radius:5px;font-family:Consolas,monospace}
+.hook{color:#fbbf24;font-weight:600}.interview{color:#a7f3d0}
+a{color:#7dd3fc}.star{border:2px solid #f59e0b;background:#1c1917;border-radius:14px;padding:18px 24px}
+.star h2{color:#f59e0b;margin-top:2px}.toc li{margin:3px 0}
+@media print{body{background:#0f172a;-webkit-print-color-adjust:exact;print-color-adjust:exact}section{break-inside:avoid}}
+</style></head><body>
+<h1>System Design Course Notes</h1>
+<p class="sub">Course source: <b>Padho with Pratyush</b> — System Design syllabus sheet (30 lectures, 9 modules). Notes written in simple English from the lecture topics, with examples from life/pension/annuity policy work. Progressive learning: this file is the full-syllabus reference; lessons are done one by one in chat. Video links included where the sheet gave them.</p>
+<div class="star"><h2>★ One-Glance Revision — Whole Course</h2><ul>
+<li><b>Foundations:</b> design = trade-offs · client→DNS→server→DB · TCP registered post, UDP shouting · latency vs throughput, watch p99</li>
+<li><b>Scaling:</b> horizontal + stateless + load balancer · kill every single point of failure</li>
+<li><b>Data:</b> SQL/ACID for money · index = book index page · replicas for reads (mind lag) · shard by even-spreading key, consistent hashing</li>
+<li><b>Speed:</b> cache-aside + TTL, beware stale copies and thundering herd · files in S3, CDN near user</li>
+<li><b>Communication:</b> REST + idempotency · queues absorb spikes, at-least-once means design for duplicates · microservices only when scale earns them</li>
+<li><b>Distributed truth:</b> CAP — correct or available during a split · Raft majority · Saga + outbox + idempotency keys</li>
+<li><b>Production:</b> timeouts, backoff+jitter, circuit breakers, logs/metrics/traces · authN vs authZ, hash passwords</li>
+<li><b>Interview:</b> requirements → estimate → boxes → deep-dive → trade-offs, think aloud</li>
+<li><b>Case studies in one line each:</b> shortener=base62+cache · limiter=token bucket · chat=WebSockets · feed=hybrid fan-out · video=transcode+CDN · tickets=seat locks · rides=geohash · payments=ledger+idempotency</li>
+</ul></div>
+<h2 class="module">Contents</h2><ul class="toc">
+<li><b>Module 1 · Foundations</b><ul>
+<li><a href="#lec1">Lecture 1: What is System Design?</a></li>
+<li><a href="#lec2">Lecture 2: How an App Works Behind the Scenes</a></li>
+<li><a href="#lec3">Lecture 3: How Computers Talk: Protocols</a></li>
+<li><a href="#lec4">Lecture 4: Measuring and Estimating</a></li>
+</ul></li>
+<li><b>Module 2 · Scaling the Application</b><ul>
+<li><a href="#lec5">Lecture 5: Story of an App Growing Up</a></li>
+<li><a href="#lec6">Lecture 6: Scaling Servers and Load Balancers</a></li>
+</ul></li>
+<li><b>Module 3 · Storing Data</b><ul>
+<li><a href="#lec7">Lecture 7: SQL vs NoSQL</a></li>
+<li><a href="#lec8">Lecture 8: Indexing</a></li>
+<li><a href="#lec9">Lecture 9: Replication</a></li>
+<li><a href="#lec10">Lecture 10: Sharding and Consistent Hashing</a></li>
+</ul></li>
+<li><b>Module 4 · Making It Fast</b><ul>
+<li><a href="#lec11">Lecture 11: Caching</a></li>
+<li><a href="#lec12">Lecture 12: Object Storage and CDNs</a></li>
+</ul></li>
+<li><b>Module 5 · How Systems Communicate</b><ul>
+<li><a href="#lec13">Lecture 13: APIs and Real-Time Communication</a></li>
+<li><a href="#lec14">Lecture 14: Message Queues and Kafka</a></li>
+<li><a href="#lec15">Lecture 15: Microservices, Proxies and API Gateways</a></li>
+</ul></li>
+<li><b>Module 6 · Distributed Systems Thinking</b><ul>
+<li><a href="#lec16">Lecture 16: Why Distributed Systems Are Hard + CAP</a></li>
+<li><a href="#lec17">Lecture 17: Consensus, Time and Unique IDs</a></li>
+<li><a href="#lec18">Lecture 18: Distributed Transactions</a></li>
+</ul></li>
+<li><b>Module 7 · Running Systems in Production</b><ul>
+<li><a href="#lec19">Lecture 19: Reliability and Observability</a></li>
+<li><a href="#lec20">Lecture 20: Security</a></li>
+<li><a href="#lec21">Lecture 21: Search and Data Processing</a></li>
+</ul></li>
+<li><b>Module 8 · Interview Playbook</b><ul>
+<li><a href="#lec22">Lecture 22: How to Crack the System Design Interview</a></li>
+</ul></li>
+<li><b>Module 9 · Case Studies</b><ul>
+<li><a href="#lec23">Lecture 23: Case Study: URL Shortener</a></li>
+<li><a href="#lec24">Lecture 24: Case Study: Rate Limiter</a></li>
+<li><a href="#lec25">Lecture 25: Case Study: Chat App</a></li>
+<li><a href="#lec26">Lecture 26: Case Study: News Feed</a></li>
+<li><a href="#lec27">Lecture 27: Case Study: Video Streaming</a></li>
+<li><a href="#lec28">Lecture 28: Case Study: Ticket Booking</a></li>
+<li><a href="#lec29">Lecture 29: Case Study: Ride-Sharing</a></li>
+<li><a href="#lec30">Lecture 30: Case Study: Payment System</a></li>
+</ul></li>
+</ul>
+<h2 class="module">Module 1 · Foundations</h2>
+<section id="lec1" style="--a:#38bdf8"><h3 style="color:#38bdf8">Lecture 1: What is System Design?</h3>
+<p><a href="https://www.youtube.com/watch?v=RNa0Lx4nu80">▶ Watch lecture video</a></p>
+<ul>
+<li><b>System design = deciding the parts of a big app and how they talk, before building</b>
+<ul><li>Like planning a house: rooms, doors, water lines — before laying bricks</li></ul>
+</li>
+<li><b>HLD vs LLD</b>
+<ul><li>HLD (High-Level): boxes and arrows — servers, database, cache</li><li>LLD (Low-Level): classes and code inside one box — your Page Object Model is LLD thinking</li></ul>
+</li>
+<li><b>Functional vs non-functional requirements</b>
+<ul><li>Functional: what it does — create policy, calculate premium</li><li>Non-functional: how well — fast, always up, secure, cheap</li></ul>
+</li>
+<li><b>Nine qualities to balance</b>
+<ul><li>Scalability: grows with users · Performance: fast · Availability: stays up</li><li>Reliability: correct even when parts fail · Consistency: everyone sees same data</li><li>Durability: saved data never lost · Security · Cost · Maintainability: easy to change</li></ul>
+</li>
+<li><b>Trade-offs are the real subject</b>
+<ul><li>Every choice gains something and loses something</li><li>There is no perfect design — only a design that fits the requirements</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Design = choices + trade-offs, not one right answer.</p>
+<p><span class="interview">Interview line:</span> “I start from requirements, then choose components, and I can explain what each choice gains and costs.”</p></section>
+<section id="lec2" style="--a:#818cf8"><h3 style="color:#818cf8">Lecture 2: How an App Works Behind the Scenes</h3>
+<p><a href="https://www.youtube.com/watch?v=gjwDm_zgj04">▶ Watch lecture video</a></p>
+<ul>
+<li><b>Client asks, server answers</b>
+<ul><li>Client: browser/app/your Rest Assured code</li><li>Server: machine running logic + database behind it</li></ul>
+</li>
+<li><b>Journey of a request</b>
+<ul><li>DNS: phonebook, name → IP address</li><li>Server receives request → runs logic → reads/writes database → sends response</li></ul>
+</li>
+<li><b>Inside a server</b>
+<ul><li>CPU: brain, does calculations · RAM: fast short-term memory, lost on restart</li><li>Disk: slow permanent storage — database lives here</li></ul>
+</li>
+<li><b>Data centers</b>
+<ul><li>Buildings full of servers, in different cities/countries</li><li>Closer data center = lower latency (less travel time)</li></ul>
+</li>
+<li><b>APIs and static vs dynamic</b>
+<ul><li>API: a waiter — takes your order in a fixed format, brings the result</li><li>Static: same file for everyone (logo, CSS) · Dynamic: made per user (your policy list)</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Client → DNS → server → database → response. Your fund-redirection defect: screen fine, server logic wrong, database told the truth.</p>
+<p><span class="interview">Interview line:</span> “Every app is clients, servers and a database, connected by APIs.”</p></section>
+<section id="lec3" style="--a:#f472b6"><h3 style="color:#f472b6">Lecture 3: How Computers Talk: Protocols</h3>
+<ul>
+<li><b>Protocol = agreed language and rules for talking</b>
+<ul><li>Like a phone-call etiquette: hello, speak, goodbye</li></ul>
+</li>
+<li><b>HTTP / HTTPS</b>
+<ul><li>Request: method + URL + headers + body</li><li>Methods: GET read · POST create · PUT replace · PATCH update part · DELETE remove</li><li>Status codes: 200 OK · 201 created · 400 bad request · 401 unauthorised · 404 not found · 500 server error</li><li>Headers: extra info (content type, token) · Cookies: small memory the browser carries</li></ul>
+</li>
+<li><b>TCP vs UDP</b>
+<ul><li>TCP: registered post — delivery guaranteed, in order, slightly slower. Web, APIs, payments</li><li>UDP: shouting across a field — fast, no guarantee. Live video, games, calls</li></ul>
+</li>
+<li><b>Ports</b>
+<ul><li>One IP address, many doors: 80 HTTP · 443 HTTPS · 3306 MySQL</li><li>Port tells the server which program should receive the message</li></ul>
+</li>
+<li><b>TLS</b>
+<ul><li>The &#x27;S&#x27; in HTTPS: encrypts data so nobody in between can read it</li><li>Certificate proves the server is really who it claims</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> TCP = registered post, UDP = shouting. HTTPS = HTTP + encryption.</p>
+<p><span class="interview">Interview line:</span> “I use TCP-based HTTPS for APIs because correctness matters more than a few milliseconds.”</p></section>
+<section id="lec4" style="--a:#34d399"><h3 style="color:#34d399">Lecture 4: Measuring and Estimating</h3>
+<p><a href="https://www.youtube.com/watch?v=Dhkli6PCAs4">▶ Watch lecture video</a></p>
+<ul>
+<li><b>Latency vs throughput</b>
+<ul><li>Latency: time for one request (a single car&#x27;s journey time)</li><li>Throughput: requests per second (cars passing per hour)</li></ul>
+</li>
+<li><b>Bandwidth and QPS</b>
+<ul><li>Bandwidth: width of the pipe — data per second</li><li>QPS: queries per second — the first number in any estimation</li></ul>
+</li>
+<li><b>Percentiles p50 / p99</b>
+<ul><li>p50: half of users faster than this · p99: slowest 1%</li><li>Averages hide pain; p99 shows your unhappiest users</li></ul>
+</li>
+<li><b>Latency numbers worth remembering</b>
+<ul><li>RAM access ~100 ns · SSD read ~100 µs · same-city network ~1 ms</li><li>Cross-continent ~100+ ms — distance is the slowest thing</li></ul>
+</li>
+<li><b>Back-of-envelope estimation</b>
+<ul><li>Users × actions per day ÷ 86,400 ≈ average QPS; peak ≈ 2–3× average</li><li>Estimate storage: records × size each. Round boldly — order of magnitude is enough</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Latency = one journey, throughput = traffic flow. Always ask p99, not average.</p>
+<p><span class="interview">Interview line:</span> “Let me estimate traffic first — that decides whether one server or a hundred are needed.”</p></section>
+<h2 class="module">Module 2 · Scaling the Application</h2>
+<section id="lec5" style="--a:#fbbf24"><h3 style="color:#fbbf24">Lecture 5: Story of an App Growing Up</h3>
+<p><a href="https://www.youtube.com/watch?v=Blzq5VqcsFI">▶ Watch lecture video</a></p>
+<ul>
+<li><b>Stage 1: everything on one server</b>
+<ul><li>App + database together. Fine for 100 users, dies at 10,000</li></ul>
+</li>
+<li><b>Stage 2: separate the database</b>
+<ul><li>App server and DB server split — each can grow on its own</li></ul>
+</li>
+<li><b>Stage 3: many app servers + load balancer</b>
+<ul><li>Load balancer spreads users across identical servers</li></ul>
+</li>
+<li><b>Stage 4: add a cache</b>
+<ul><li>Frequently read data kept in fast memory (Redis) — database breathes</li></ul>
+</li>
+<li><b>Stage 5: database replicas + CDN</b>
+<ul><li>Replicas: copies of DB for reading · CDN: copies of files near users worldwide</li></ul>
+</li>
+<li><b>Stage 6: queues and sharding</b>
+<ul><li>Queue: slow work done later, in background</li><li>Sharding: split the database itself into pieces when one DB is too small</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Grow in steps: split DB → many servers → cache → replicas/CDN → queue → shard. Add a piece only when pain appears.</p>
+<p><span class="interview">Interview line:</span> “I scale step by step, fixing the current bottleneck, not building for imaginary traffic.”</p></section>
+<section id="lec6" style="--a:#fb923c"><h3 style="color:#fb923c">Lecture 6: Scaling Servers and Load Balancers</h3>
+<p><a href="https://youtu.be/6JjFSJK0Y_w">▶ Watch lecture video</a></p>
+<ul>
+<li><b>Vertical vs horizontal scaling</b>
+<ul><li>Vertical: bigger machine (more RAM/CPU) — simple, has a ceiling</li><li>Horizontal: more machines — harder, almost no ceiling. Industry default</li></ul>
+</li>
+<li><b>Stateless servers scale; stateful servers trap you</b>
+<ul><li>Stateless: remembers nothing between requests — any server can serve you</li><li>Session data goes to a shared store (Redis/DB), not server memory</li></ul>
+</li>
+<li><b>Load balancer algorithms</b>
+<ul><li>Round robin: take turns · Least connections: give to the freest server</li><li>Health checks: stop sending traffic to a sick server automatically</li></ul>
+</li>
+<li><b>L4 vs L7 load balancing</b>
+<ul><li>L4: routes by IP/port, blind and fast</li><li>L7: reads the HTTP request — can route /api to one pool, /images to another</li></ul>
+</li>
+<li><b>SPOF, redundancy, sticky sessions, failover</b>
+<ul><li>SPOF: single point of failure — one part dies, everything dies. Remove it</li><li>Redundancy: keep a spare · Failover: spare takes over automatically</li><li>Sticky sessions: same user pinned to one server — avoid; it breaks statelessness</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Horizontal + stateless + load balancer = the scaling trio. Kill every SPOF.</p>
+<p><span class="interview">Interview line:</span> “Stateless servers behind a load balancer, with health checks and no single point of failure.”</p></section>
+<h2 class="module">Module 3 · Storing Data</h2>
+<section id="lec7" style="--a:#60a5fa"><h3 style="color:#60a5fa">Lecture 7: SQL vs NoSQL</h3>
+<p><a href="https://youtu.be/sgPK9u_Q9T4">▶ Watch lecture video</a></p>
+<ul>
+<li><b>SQL: tables with rows, columns, relationships</b>
+<ul><li>Policy table joins customer table — your daily SQL</li><li>Schema fixed in advance; data must fit the shape</li></ul>
+</li>
+<li><b>ACID: SQL&#x27;s promise</b>
+<ul><li>Atomicity: all or nothing · Consistency: rules never broken</li><li>Isolation: parallel transactions don&#x27;t disturb each other · Durability: committed = saved forever</li></ul>
+</li>
+<li><b>Normalisation</b>
+<ul><li>Store each fact once; join to combine. No copies = no contradictions</li></ul>
+</li>
+<li><b>NoSQL families</b>
+<ul><li>Document (MongoDB): JSON-like records, flexible shape</li><li>Key-value (Redis/DynamoDB): super-fast lookup by key</li><li>Wide-column (Cassandra): huge write volume · Graph: relationships are the data</li></ul>
+</li>
+<li><b>BASE and choosing</b>
+<ul><li>BASE: basically available, eventually consistent — copies agree after a short delay</li><li>Choose SQL when correctness/relations matter (payments, policies); NoSQL for scale/flexibility (feeds, logs, sessions)</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> SQL = strict bank ledger. NoSQL = flexible notebook at massive scale.</p>
+<p><span class="interview">Interview line:</span> “Money and policy data: SQL with ACID. High-volume flexible data: NoSQL.”</p></section>
+<section id="lec8" style="--a:#a78bfa"><h3 style="color:#a78bfa">Lecture 8: Indexing</h3>
+<p><a href="https://youtu.be/w5rvdOsvPV8">▶ Watch lecture video</a></p>
+<ul>
+<li><b>Without index: full table scan</b>
+<ul><li>Database reads every row to find yours — like reading a whole book for one word</li></ul>
+</li>
+<li><b>Index: the book&#x27;s index page</b>
+<ul><li>Sorted shortcut: jump straight to matching rows</li><li>B-tree: balanced tree, finds data in a few hops. LSM: write-optimised structure in Cassandra/RocksDB</li></ul>
+</li>
+<li><b>Types of indexes</b>
+<ul><li>Primary: on the main key · Secondary: on other columns (customer email)</li><li>Composite: multiple columns together — order matters, like surname then first name</li></ul>
+</li>
+<li><b>The cost</b>
+<ul><li>Every index speeds reads but slows writes — each insert must update every index</li><li>Index columns you filter/join on; don&#x27;t index everything</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Index = book index page: faster finding, slower writing.</p>
+<p><span class="interview">Interview line:</span> “I&#x27;d index the columns in WHERE and JOIN, and watch write cost.”</p></section>
+<section id="lec9" style="--a:#2dd4bf"><h3 style="color:#2dd4bf">Lecture 9: Replication</h3>
+<p><a href="https://youtu.be/sExuv_ZfNBA">▶ Watch lecture video</a></p>
+<ul>
+<li><b>Replication = keeping copies of the database</b>
+<ul><li>Leader (primary) takes writes; followers (replicas) copy and serve reads</li></ul>
+</li>
+<li><b>Sync vs async</b>
+<ul><li>Sync: leader waits for follower to confirm — safe, slower</li><li>Async: leader replies immediately — fast, follower may lag behind</li></ul>
+</li>
+<li><b>Replication lag and read-your-writes</b>
+<ul><li>You update your address, refresh, see old address — you read a lagging replica</li><li>Fix: read your own writes from leader, or wait for replica to catch up</li></ul>
+</li>
+<li><b>Failover</b>
+<ul><li>Leader dies → a follower is promoted. Brief downtime; async copies may lose last writes</li></ul>
+</li>
+<li><b>Multi-leader and leaderless</b>
+<ul><li>Multi-leader: writes in many regions, conflicts must be merged</li><li>Leaderless (Dynamo style): write to several nodes, quorum decides — W + R &gt; N means reads see latest</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> One leader writes, many followers read. Lag is the price of async copies.</p>
+<p><span class="interview">Interview line:</span> “Read-heavy system: leader for writes, replicas for reads, and handle lag for read-your-writes.”</p></section>
+<section id="lec10" style="--a:#f87171"><h3 style="color:#f87171">Lecture 10: Sharding and Consistent Hashing</h3>
+<p><a href="https://www.youtube.com/watch?v=yA7WcTHnv3I">▶ Watch lecture video</a></p>
+<ul>
+<li><b>Sharding: split one big database into pieces</b>
+<ul><li>Each shard holds a slice of data — like splitting a huge register into volumes by surname</li></ul>
+</li>
+<li><b>Choosing a shard key</b>
+<ul><li>Key decides which shard a record lives on (customer_id is classic)</li><li>Good key spreads load evenly and matches query patterns</li></ul>
+</li>
+<li><b>Range vs hash sharding</b>
+<ul><li>Range: A–M on shard 1, N–Z on shard 2 — easy range queries, uneven load</li><li>Hash: scramble the key, spread evenly — range queries become hard</li></ul>
+</li>
+<li><b>Hotspots and the celebrity problem</b>
+<ul><li>One shard gets all the traffic (a celebrity&#x27;s posts, one huge client)</li><li>Fix: split hot keys, add random suffix, cache the hot data</li></ul>
+</li>
+<li><b>Resharding and cross-shard pain</b>
+<ul><li>Adding shards means moving data — painful. Plan shard count early</li><li>Joins across shards are slow/absent — design so queries stay in one shard</li></ul>
+</li>
+<li><b>Consistent hashing</b>
+<ul><li>Hash ring: servers and keys placed on a circle; key goes to next server clockwise</li><li>Adding a server moves only a small slice of keys, not everything</li><li>Virtual nodes: each server appears many times on the ring for even spread</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Shard by a key that spreads load. Consistent hashing moves little data when servers change.</p>
+<p><span class="interview">Interview line:</span> “Shard key first: even spread, queries inside one shard, no celebrity hotspot.”</p></section>
+<h2 class="module">Module 4 · Making It Fast</h2>
+<section id="lec11" style="--a:#facc15"><h3 style="color:#facc15">Lecture 11: Caching</h3>
+<p><a href="https://youtu.be/-rUAoWPYXLE">▶ Watch lecture video</a></p>
+<ul>
+<li><b>Cache: keep a fast copy of frequently used data</b>
+<ul><li>Hit: found in cache, super fast · Miss: go to database, then store copy</li></ul>
+</li>
+<li><b>Where caches live</b>
+<ul><li>Browser → CDN → server memory → Redis/Memcached → database&#x27;s own cache</li></ul>
+</li>
+<li><b>TTL and eviction</b>
+<ul><li>TTL: copy expires after N seconds — freshness vs speed dial</li><li>LRU: evict least recently used · LFU: evict least frequently used</li></ul>
+</li>
+<li><b>Read/write patterns</b>
+<ul><li>Cache-aside: app checks cache, on miss reads DB and fills cache (most common)</li><li>Read/write-through: cache itself talks to DB · Write-back: write cache now, DB later — fast, risky if crash</li></ul>
+</li>
+<li><b>Cache dangers</b>
+<ul><li>Invalidation: stale copy after data changes — the hard problem</li><li>Thundering herd: popular key expires, thousand requests hit DB together — lock/stagger expiry</li><li>Penetration: asking for non-existent data again and again — cache the &#x27;not found&#x27; too</li><li>Hot keys: one key too popular — replicate or split it</li></ul>
+</li>
+<li><b>Redis vs Memcached</b>
+<ul><li>Redis: rich data types, persistence, replication — default choice</li><li>Memcached: simple, multi-threaded, pure cache</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Cache is a photocopy on your desk: fast, but may be outdated. TTL + invalidation keep it honest.</p>
+<p><span class="interview">Interview line:</span> “Cache-aside with TTL for read-heavy data, and a plan for invalidation and thundering herd.”</p></section>
+<section id="lec12" style="--a:#4ade80"><h3 style="color:#4ade80">Lecture 12: Object Storage and CDNs</h3>
+<p><a href="https://youtu.be/-7K7hHVNPMw">▶ Watch lecture video</a></p>
+<ul>
+<li><b>Files don&#x27;t belong in the database</b>
+<ul><li>Photos, PDFs, videos → object storage (S3). Database stores only the link/metadata</li><li>Your correspondence letters: file in storage, record in DB</li></ul>
+</li>
+<li><b>Object storage basics</b>
+<ul><li>Blob = file + key. Cheap, durable, practically unlimited</li><li>Chunking: split big uploads into pieces, resume if network drops</li><li>Presigned URLs: temporary permission link — user uploads/downloads directly, server not burdened</li></ul>
+</li>
+<li><b>CDN: copies near the user</b>
+<ul><li>Edge servers worldwide cache static files; user downloads from nearest city</li><li>Pull: CDN fetches from origin on first request · Push: you upload to CDN in advance</li><li>Invalidation: purge old version when file changes</li></ul>
+</li>
+<li><b>Finding the nearest server</b>
+<ul><li>GeoDNS: DNS answer depends on user&#x27;s location</li><li>Anycast: same IP announced from many places; network routes to nearest</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Database for records, object storage for files, CDN for distance.</p>
+<p><span class="interview">Interview line:</span> “Files in S3 with presigned URLs, served through a CDN; DB keeps metadata only.”</p></section>
+<h2 class="module">Module 5 · How Systems Communicate</h2>
+<section id="lec13" style="--a:#38bdf8"><h3 style="color:#38bdf8">Lecture 13: APIs and Real-Time Communication</h3>
+<p><a href="https://youtu.be/U1GsxUvm9tQ">▶ Watch lecture video</a></p>
+<ul>
+<li><b>REST API design</b>
+<ul><li>Resources as nouns: /policies/123 · Methods as verbs: GET/POST/PUT/PATCH/DELETE</li><li>Idempotency: repeating a request gives same result — safe to retry (GET, PUT, DELETE yes; POST no, unless idempotency key)</li><li>Pagination: never return a million rows — page by page, cursor-based is stabler</li><li>Versioning: /v1/ in URL so old clients don&#x27;t break · Errors: clear code + message</li></ul>
+</li>
+<li><b>REST vs gRPC vs GraphQL</b>
+<ul><li>REST: simple, universal, browser-friendly</li><li>gRPC: fast binary, strict contract — service-to-service inside a company</li><li>GraphQL: client asks exactly the fields it needs — flexible, more complex</li></ul>
+</li>
+<li><b>Real-time options</b>
+<ul><li>Polling: client keeps asking &#x27;anything new?&#x27; — simple, wasteful</li><li>Long polling: server holds request open until news arrives</li><li>WebSockets: permanent two-way pipe — chat, live scores</li><li>SSE: one-way server→client stream — notifications, feeds</li><li>Webhooks: server calls your URL when event happens — payment success callback</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> REST for normal APIs; WebSockets when both sides must talk instantly.</p>
+<p><span class="interview">Interview line:</span> “REST with idempotency and pagination; WebSockets only where real-time is truly needed.”</p></section>
+<section id="lec14" style="--a:#fb7185"><h3 style="color:#fb7185">Lecture 14: Message Queues and Kafka</h3>
+<ul>
+<li><b>Queue: a waiting line for work</b>
+<ul><li>Producer adds task, consumer picks it when free — like token system at a bank counter</li><li>Decoupling: sender doesn&#x27;t wait for receiver; spikes are absorbed by the line</li></ul>
+</li>
+<li><b>Why queues matter</b>
+<ul><li>Slow jobs (send letter, generate PDF) move out of the user&#x27;s request</li><li>If consumer is down, messages wait safely instead of being lost</li></ul>
+</li>
+<li><b>Delivery guarantees</b>
+<ul><li>At-most-once: may lose · At-least-once: may duplicate (design for duplicates!) · Exactly-once: hard, costly</li><li>DLQ (dead letter queue): poison messages parked aside after repeated failures</li><li>Ordering: guaranteed only within limits — design so order rarely matters</li></ul>
+</li>
+<li><b>Queue vs pub/sub</b>
+<ul><li>Queue: one consumer gets each message (task distribution)</li><li>Pub/sub: every subscriber gets a copy (announcements)</li></ul>
+</li>
+<li><b>Kafka essentials</b>
+<ul><li>Topic: named stream · Partition: topic split for parallelism, order kept inside partition</li><li>Consumer group: team sharing the reading work · Offset: bookmark of how far you&#x27;ve read</li><li>Event-driven: services react to events (&#x27;PolicyCreated&#x27;) instead of calling each other</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Queue = token counter: drop the task, walk away, it&#x27;s handled in turn.</p>
+<p><span class="interview">Interview line:</span> “Async work goes through a queue; consumers are idempotent because delivery is at-least-once.”</p></section>
+<section id="lec15" style="--a:#c084fc"><h3 style="color:#c084fc">Lecture 15: Microservices, Proxies and API Gateways</h3>
+<ul>
+<li><b>Monolith vs microservices</b>
+<ul><li>Monolith: one big app — simple to build/deploy, grows heavy</li><li>Microservices: many small apps, each one job (policy service, premium service, letter service)</li><li>Boundaries follow business areas, not technical layers</li></ul>
+</li>
+<li><b>Costs of microservices</b>
+<ul><li>Network calls can fail · data consistency across services is hard</li><li>More deployment/monitoring work. Small team + small app = monolith wins</li></ul>
+</li>
+<li><b>Service discovery</b>
+<ul><li>Services find each other&#x27;s current address from a registry — like a phone directory that updates itself</li></ul>
+</li>
+<li><b>Proxies</b>
+<ul><li>Forward proxy: sits in front of clients (office filter, VPN)</li><li>Reverse proxy (Nginx): sits in front of servers — load balancing, TLS, caching, hiding internals</li></ul>
+</li>
+<li><b>API gateway</b>
+<ul><li>Single front door for all services: routing, auth check, rate limiting, logging in one place</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Microservices trade code complexity for network complexity. Earn them with scale and team size.</p>
+<p><span class="interview">Interview line:</span> “Start monolith; split into services when teams and scale demand it, behind an API gateway.”</p></section>
+<h2 class="module">Module 6 · Distributed Systems Thinking</h2>
+<section id="lec16" style="--a:#f97316"><h3 style="color:#f97316">Lecture 16: Why Distributed Systems Are Hard + CAP</h3>
+<ul>
+<li><b>Networks lie</b>
+<ul><li>Messages get delayed, duplicated, reordered, lost</li><li>Slow node vs dead node look identical from outside — partial failure is normal</li></ul>
+</li>
+<li><b>CAP theorem</b>
+<ul><li>When network splits (Partition), choose: Consistency (refuse/ wait, always correct) or Availability (answer, maybe stale)</li><li>You cannot have both during a partition. Banks choose C; social feeds choose A</li></ul>
+</li>
+<li><b>PACELC</b>
+<ul><li>Even without partition: trade Latency vs Consistency</li><li>Fast answer from nearby copy, or slow answer that&#x27;s surely latest</li></ul>
+</li>
+<li><b>Consistency levels</b>
+<ul><li>Strong: read always sees latest write</li><li>Eventual: copies agree soon (seconds) — fine for likes, dangerous for balances</li><li>Causal: related updates seen in order (reply after the message it answers)</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> During a network split: be correct or be available — pick per feature, not per system.</p>
+<p><span class="interview">Interview line:</span> “Payments: consistency first. Feeds and likes: availability with eventual consistency.”</p></section>
+<section id="lec17" style="--a:#22d3ee"><h3 style="color:#22d3ee">Lecture 17: Consensus, Time and Unique IDs</h3>
+<ul>
+<li><b>Consensus: many machines agreeing on one truth</b>
+<ul><li>Who is the leader? What is the latest value? — must agree despite failures</li></ul>
+</li>
+<li><b>Raft intuition</b>
+<ul><li>Nodes elect a leader; leader replicates a log of decisions to followers</li><li>Majority must confirm — that&#x27;s why odd numbers (3, 5) are used</li><li>Split brain: two leaders at once — majority rule prevents it</li></ul>
+</li>
+<li><b>Coordination services</b>
+<ul><li>ZooKeeper/etcd: small, ultra-reliable stores for leader election, config, locks</li></ul>
+</li>
+<li><b>Time is slippery</b>
+<ul><li>Clock skew: machine clocks disagree — never trust wall-clock order across servers</li><li>Logical clocks: counters that track &#x27;happened before&#x27; without real time</li></ul>
+</li>
+<li><b>Unique IDs at scale</b>
+<ul><li>UUID: random 128-bit, no coordination needed, long and unordered</li><li>Snowflake: timestamp + machine id + counter — short, sortable by time, needs machine-id assignment</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Majority agreement (Raft) + Snowflake IDs = coordination without chaos.</p>
+<p><span class="interview">Interview line:</span> “Leader election via Raft/etcd; Snowflake IDs when I need sortable unique keys.”</p></section>
+<section id="lec18" style="--a:#e879f9"><h3 style="color:#e879f9">Lecture 18: Distributed Transactions</h3>
+<ul>
+<li><b>Problem: one action spans many services/databases</b>
+<ul><li>Create policy + deduct premium + send letter — all or nothing, across machines</li></ul>
+</li>
+<li><b>2PC (two-phase commit)</b>
+<ul><li>Coordinator asks all &#x27;ready?&#x27; then &#x27;commit!&#x27; — correct but blocks if coordinator dies</li><li>Rarely used across services today</li></ul>
+</li>
+<li><b>Saga pattern</b>
+<ul><li>Chain of local steps, each with a compensating undo step</li><li>Choreography: services react to each other&#x27;s events — simple, hard to trace</li><li>Orchestration: one coordinator directs the steps — clear flow, one more component</li></ul>
+</li>
+<li><b>Outbox pattern</b>
+<ul><li>Write business data + event in same DB transaction; relay publishes event later</li><li>Guarantees event isn&#x27;t lost if app crashes after saving</li></ul>
+</li>
+<li><b>Idempotency keys</b>
+<ul><li>Client sends unique key per operation; server ignores repeats</li><li>Double-click on &#x27;Pay&#x27; charges once — your premium-payment safety net</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Saga + outbox + idempotency keys: how real systems fake &#x27;all or nothing&#x27; across services.</p>
+<p><span class="interview">Interview line:</span> “No distributed ACID — Saga with compensations, outbox for events, idempotency keys for retries.”</p></section>
+<h2 class="module">Module 7 · Running Systems in Production</h2>
+<section id="lec19" style="--a:#4ade80"><h3 style="color:#4ade80">Lecture 19: Reliability and Observability</h3>
+<ul>
+<li><b>Timeouts and retries</b>
+<ul><li>Every network call needs a timeout — waiting forever is failure</li><li>Retry with exponential backoff + jitter (random spread) so retries don&#x27;t stampede</li></ul>
+</li>
+<li><b>Circuit breaker and bulkhead</b>
+<ul><li>Circuit breaker: stop calling a failing service for a while, fail fast</li><li>Bulkhead: isolate resources (ship compartments) so one failure can&#x27;t sink everything</li><li>Graceful degradation: serve slightly stale/simpler result instead of error page</li></ul>
+</li>
+<li><b>Multi-region and disaster recovery</b>
+<ul><li>Copies in multiple regions survive a city-level outage</li><li>RPO: how much data loss is acceptable · RTO: how fast must we be back</li></ul>
+</li>
+<li><b>Observability: logs, metrics, traces</b>
+<ul><li>Logs: what happened · Metrics: numbers over time (QPS, errors, latency)</li><li>Traces: one request&#x27;s journey across services — find the slow hop</li></ul>
+</li>
+<li><b>SLA / SLO / SLI and error budgets</b>
+<ul><li>SLI: measured fact (99.95% success) · SLO: internal target · SLA: promise to customer with penalties</li><li>Error budget: allowed failure; spend it on releases, freeze when exhausted</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Timeout + retry smartly + circuit breaker + observability = systems that survive bad days.</p>
+<p><span class="interview">Interview line:</span> “I design for failure: timeouts, backoff with jitter, circuit breakers, and metrics/traces to see problems.”</p></section>
+<section id="lec20" style="--a:#f87171"><h3 style="color:#f87171">Lecture 20: Security</h3>
+<ul>
+<li><b>Authentication vs authorisation</b>
+<ul><li>AuthN: who are you? (login) · AuthZ: what may you do? (permissions)</li></ul>
+</li>
+<li><b>Sessions vs tokens, JWT</b>
+<ul><li>Session: server remembers you (stateful) · Token: you carry proof each request (stateless)</li><li>JWT: signed token with claims inside — server verifies signature, no DB lookup; hard to revoke early</li></ul>
+</li>
+<li><b>OAuth2 and SSO</b>
+<ul><li>&#x27;Login with Google&#x27;: delegate identity to a trusted provider</li><li>SSO: one login for many apps</li></ul>
+</li>
+<li><b>Encryption</b>
+<ul><li>TLS in transit · encryption at rest for stored data</li><li>Passwords: never stored plain — salted slow hash (bcrypt/argon2)</li></ul>
+</li>
+<li><b>Attacks and hygiene</b>
+<ul><li>DDoS: flood of fake traffic — rate limit, CDN, filtering absorb it</li><li>Secrets in a vault, never in code/repo · Least privilege: every account gets minimum access</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> AuthN = identity, AuthZ = permission. Hash passwords, encrypt everything, least privilege.</p>
+<p><span class="interview">Interview line:</span> “JWT/OAuth2 for auth, TLS everywhere, hashed passwords, secrets in vault, least privilege.”</p></section>
+<section id="lec21" style="--a:#fbbf24"><h3 style="color:#fbbf24">Lecture 21: Search and Data Processing</h3>
+<ul>
+<li><b>Search needs an inverted index</b>
+<ul><li>Normal index: document → words. Inverted: word → documents containing it</li><li>Elasticsearch/OpenSearch built on this — full-text search, filters, ranking</li></ul>
+</li>
+<li><b>Batch vs stream processing</b>
+<ul><li>Batch: process a day&#x27;s data at night (premium reports) — MapReduce/Spark</li><li>Stream: process each event as it arrives (fraud alerts) — Kafka + Flink/Spark Streaming</li></ul>
+</li>
+<li><b>Warehouse vs lake</b>
+<ul><li>Warehouse: cleaned, structured, ready for reports (SQL analytics)</li><li>Lake: raw data in original form, cheap, structure applied when reading</li><li>ETL: extract → transform → load pipeline feeding them</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Search = inverted index. Reports = batch/warehouse; live alerts = streaming.</p>
+<p><span class="interview">Interview line:</span> “Elasticsearch for search; batch for reports, streaming for real-time decisions.”</p></section>
+<h2 class="module">Module 8 · Interview Playbook</h2>
+<section id="lec22" style="--a:#38bdf8"><h3 style="color:#38bdf8">Lecture 22: How to Crack the System Design Interview</h3>
+<ul>
+<li><b>The framework (use every time)</b>
+<ul><li>1. Clarify requirements (functional + non-functional) — 5 min</li><li>2. Estimate scale (QPS, storage) — 3 min</li><li>3. High-level design: boxes and data flow — 10 min</li><li>4. Deep-dive the hard part interviewer picks — 15 min</li><li>5. Bottlenecks, failures, trade-offs — 5 min</li></ul>
+</li>
+<li><b>Communication is the skill being tested</b>
+<ul><li>Think aloud; state assumptions; ask before assuming</li><li>Drive the discussion — don&#x27;t wait to be pulled</li></ul>
+</li>
+<li><b>Common mistakes</b>
+<ul><li>Jumping to technology names without requirements</li><li>Designing for Google scale when asked for a college app</li><li>Ignoring failure cases and data model</li></ul>
+</li>
+<li><b>Expectations by level</b>
+<ul><li>SDE1: basics + one clean design · SDE2: trade-offs, scaling, failure handling</li><li>Senior: ambiguity, cost, evolution, mentoring the discussion itself</li></ul>
+</li>
+<li><b>Your SDET angle</b>
+<ul><li>Add testability: how you&#x27;d test this system, contract tests, test data, observability hooks</li><li>That angle is rare and memorable in SDET panels</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Requirements → estimate → boxes → deep-dive → trade-offs. Think aloud throughout.</p>
+<p><span class="interview">Interview line:</span> “Let me clarify requirements and scale first, then design.” — say it, every time.</p></section>
+<h2 class="module">Module 9 · Case Studies</h2>
+<section id="lec23" style="--a:#60a5fa"><h3 style="color:#60a5fa">Lecture 23: Case Study: URL Shortener</h3>
+<ul>
+<li><b>Requirements</b>
+<ul><li>Long URL → short code; redirect fast; read-heavy (100 reads : 1 write)</li></ul>
+</li>
+<li><b>Core design</b>
+<ul><li>Generate unique ID (counter/Snowflake) → encode in base62 (a–z A–Z 0–9): 7 chars = 3.5 trillion codes</li><li>Store mapping code → URL in DB with index on code</li></ul>
+</li>
+<li><b>Scaling</b>
+<ul><li>Cache hot codes in Redis — most redirects never touch DB</li><li>Redirect with 301 (permanent, browser caches) or 302 (temporary, you keep analytics)</li></ul>
+</li>
+<li><b>Extras</b>
+<ul><li>Custom aliases, expiry, click analytics via queue (don&#x27;t slow the redirect)</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> ID → base62 → cache → redirect. Read-heavy means cache does the heavy lifting.</p>
+<p><span class="interview">Interview line:</span> “Counter plus base62 for codes, Redis cache for redirects, analytics through a queue.”</p></section>
+<section id="lec24" style="--a:#a78bfa"><h3 style="color:#a78bfa">Lecture 24: Case Study: Rate Limiter</h3>
+<ul>
+<li><b>Purpose</b>
+<ul><li>Cap requests per user/IP/API key — stop abuse, protect downstream, fair usage</li></ul>
+</li>
+<li><b>Algorithms</b>
+<ul><li>Token bucket: tokens refill at fixed rate, request spends one — allows bursts (most used)</li><li>Leaky bucket: requests leak out at steady rate — smooths traffic</li><li>Fixed window: count per minute — boundary burst flaw</li><li>Sliding window: rolling count — accurate, more memory</li></ul>
+</li>
+<li><b>Distributed rate limiting</b>
+<ul><li>Counters in Redis (atomic increment + expiry) shared by all servers</li><li>Return 429 + Retry-After header when limit hit</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Token bucket in Redis, 429 when empty.</p>
+<p><span class="interview">Interview line:</span> “Token bucket per API key in Redis, with clear 429 responses.”</p></section>
+<section id="lec25" style="--a:#34d399"><h3 style="color:#34d399">Lecture 25: Case Study: Chat App</h3>
+<ul>
+<li><b>Requirements</b>
+<ul><li>1-to-1 and group chat, online status, delivered/read receipts, push when offline</li></ul>
+</li>
+<li><b>Core design</b>
+<ul><li>WebSockets keep a live pipe per user; chat servers hold connections</li><li>Message stored in DB (partitioned by conversation), delivered via receiver&#x27;s server — service discovery finds who is where</li></ul>
+</li>
+<li><b>Receipts and presence</b>
+<ul><li>Sent → delivered → read states updated as events</li><li>Presence: heartbeat pings; last-seen when heartbeats stop</li></ul>
+</li>
+<li><b>Scale and offline</b>
+<ul><li>Group fan-out: one message copied to members&#x27; inboxes (small groups) or pulled (huge groups)</li><li>Offline: queue + push notification (FCM/APNs); sync missed messages on reconnect</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> WebSocket pipe + stored messages + receipts as events + push for offline.</p>
+<p><span class="interview">Interview line:</span> “WebSockets for delivery, messages persisted per conversation, push as fallback.”</p></section>
+<section id="lec26" style="--a:#f472b6"><h3 style="color:#f472b6">Lecture 26: Case Study: News Feed</h3>
+<ul>
+<li><b>Requirements</b>
+<ul><li>Home feed of posts from followed accounts, ranked, near real-time</li></ul>
+</li>
+<li><b>Fan-out on write vs read</b>
+<ul><li>Write: when user posts, push into every follower&#x27;s feed list — fast reads, expensive for celebrities</li><li>Read: build feed at open time from followees&#x27; posts — cheap writes, slower reads</li><li>Hybrid (real answer): write fan-out for normal users, read fan-out for celebrities</li></ul>
+</li>
+<li><b>Ranking and storage</b>
+<ul><li>Feed lists in Redis/cache; ranking score = recency + engagement + relationship</li><li>Notifications separate path via queue</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Celebrity problem decides: hybrid fan-out.</p>
+<p><span class="interview">Interview line:</span> “Fan-out on write for most, on read for celebrities, feed cached and ranked.”</p></section>
+<section id="lec27" style="--a:#fb923c"><h3 style="color:#fb923c">Lecture 27: Case Study: Video Streaming</h3>
+<ul>
+<li><b>Upload pipeline</b>
+<ul><li>Chunked upload to object storage → queue → transcoding workers make many resolutions/formats</li><li>Metadata in DB; thumbnails and previews generated async</li></ul>
+</li>
+<li><b>Playback</b>
+<ul><li>Adaptive bitrate: player switches quality with network speed (HLS/DASH segments)</li><li>Segments served from CDN edge near viewer — origin barely touched</li></ul>
+</li>
+<li><b>Scale spikes</b>
+<ul><li>Viral video: CDN absorbs; pre-warm popular content; multiple CDN providers for safety</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Upload once, transcode into many qualities, CDN delivers segments adaptively.</p>
+<p><span class="interview">Interview line:</span> “Chunked upload, async transcoding, adaptive streaming from CDN.”</p></section>
+<section id="lec28" style="--a:#facc15"><h3 style="color:#facc15">Lecture 28: Case Study: Ticket Booking</h3>
+<ul>
+<li><b>Core difficulty: concurrency</b>
+<ul><li>Thousand users, one seat — exactly one must win. Consistency over availability here</li></ul>
+</li>
+<li><b>Seat locking flow</b>
+<ul><li>Select seat → temporary lock (5–10 min, Redis/DB row lock with expiry) → pay → confirm booking</li><li>Payment fails/timeouts → lock expires, seat returns</li></ul>
+</li>
+<li><b>Protecting the system</b>
+<ul><li>Virtual waiting room during rush (queue users, admit in batches)</li><li>Idempotency key on payment so retries don&#x27;t double-book/charge</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Lock seat with expiry, pay, confirm. Waiting room absorbs the rush.</p>
+<p><span class="interview">Interview line:</span> “Temporary seat locks with TTL, idempotent payment, virtual queue for spikes.”</p></section>
+<section id="lec29" style="--a:#2dd4bf"><h3 style="color:#2dd4bf">Lecture 29: Case Study: Ride-Sharing</h3>
+<ul>
+<li><b>Requirements</b>
+<ul><li>Live driver locations, match rider to nearby driver, trip tracking, ETA</li></ul>
+</li>
+<li><b>Location at scale</b>
+<ul><li>Drivers ping location every few seconds — huge write volume, keep in memory/Redis</li><li>Geohash: encode coordinates into grid strings; nearby = same/neighbouring prefix</li><li>Quadtree: map split into squares recursively where density is high</li></ul>
+</li>
+<li><b>Matching</b>
+<ul><li>Find candidates in nearby cells → rank by ETA (road distance, not straight line) → offer, timeout, next driver</li><li>Trip state machine: requested → matched → arrived → ongoing → completed</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Geohash grid + in-memory locations + ETA-based matching.</p>
+<p><span class="interview">Interview line:</span> “Geohash indexing for nearby search, locations in Redis, match by ETA.”</p></section>
+<section id="lec30" style="--a:#f87171"><h3 style="color:#f87171">Lecture 30: Case Study: Payment System</h3>
+<ul>
+<li><b>Requirements</b>
+<ul><li>Move money exactly once, never lose or duplicate, full audit trail — consistency is king</li></ul>
+</li>
+<li><b>Idempotency everywhere</b>
+<ul><li>Every payment carries idempotency key; retries return original result</li><li>State machine: initiated → processing → success/failed, no skipping</li></ul>
+</li>
+<li><b>Ledger design</b>
+<ul><li>Double-entry ledger: every debit has matching credit; balance = sum of entries, never just a number you overwrite</li><li>Append-only records — corrections are new entries, history immutable</li></ul>
+</li>
+<li><b>Reconciliation</b>
+<ul><li>Daily match internal ledger vs bank/gateway records; mismatches investigated</li><li>Saga/outbox for steps across services; queues for notifications, never for the money move itself</li></ul>
+</li>
+</ul>
+<p><span class="hook">Memory hook:</span> Idempotency + double-entry ledger + reconciliation = money you can trust.</p>
+<p><span class="interview">Interview line:</span> “Exactly-once effect via idempotency keys, double-entry ledger, daily reconciliation.”</p></section>
+</body></html>
