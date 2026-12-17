@@ -1,11 +1,91 @@
 <!DOCTYPE html>
-<!-- Particle Rose Bouquet — original: Argupta99/creative-code-reels/particle-rose-bouquet (Arpita Tech AI). Standalone preserved. -->
+<!-- Particle Rose Bouquet — by Aevi.
+     Original animation/code preserved; bundle run as a classic script at end of body,
+     plus visible Replay/Pause/Fullscreen buttons and adaptive particle density on weaker devices. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rose bouquet</title>
-    <script type="module" crossorigin>(function(){const e=document.createElement("link").relList;if(e&&e.supports&&e.supports("modulepreload"))return;for(const r of document.querySelectorAll('link[rel="modulepreload"]'))i(r);new MutationObserver(r=>{for(const s of r)if(s.type==="childList")for(const o of s.addedNodes)o.tagName==="LINK"&&o.rel==="modulepreload"&&i(o)}).observe(document,{childList:!0,subtree:!0});function t(r){const s={};return r.integrity&&(s.integrity=r.integrity),r.referrerPolicy&&(s.referrerPolicy=r.referrerPolicy),r.crossOrigin==="use-credentials"?s.credentials="include":r.crossOrigin==="anonymous"?s.credentials="omit":s.credentials="same-origin",s}function i(r){if(r.ep)return;r.ep=!0;const s=t(r);fetch(r.href,s)}})();function j2(n){return n&&n.__esModule&&Object.prototype.hasOwnProperty.call(n,"default")?n.default:n}var Z2={exports:{}},sv={},K2={exports:{}},bt={};/**
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Particle Rose Bouquet</title>
+    <style>
+      html,body,#root{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
+      .stage{width:100vw;height:100vh;height:100dvh;display:grid;place-items:center}
+      canvas{display:block}
+      .progress{position:fixed;left:0;bottom:0;width:100%;height:2px;background:#a5122a;transform-origin:left}
+      .credit{position:fixed;left:12px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:20;color:rgba(255,255,255,.55);font:11px/1.45 system-ui,-apple-system,sans-serif;pointer-events:none;max-width:min(46vw,340px)}
+      .controls{position:fixed;right:12px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:20;display:flex;gap:8px;cursor:auto}
+      .controls button{appearance:none;border:1px solid rgba(255,160,175,.35);background:rgba(20,2,6,.55);color:rgba(255,230,235,.92);font:13px system-ui,-apple-system,sans-serif;min-height:40px;min-width:40px;padding:8px 14px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+      .controls button:hover{background:rgba(80,8,24,.65)}
+      .controls button:focus-visible{outline:2px solid rgba(255,160,175,.8);outline-offset:2px}
+      @media (max-width:560px){.credit .keys{display:none}.credit{bottom:calc(60px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:calc(100vw - 24px)}.controls button{padding:8px 11px}}
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div class="credit">Particle Rose Bouquet &middot; by Aevi<span class="keys"> &middot; R restart &middot; Space pause &middot; F fullscreen</span></div>
+    <nav class="controls" aria-label="Bouquet controls">
+      <button type="button" id="btn-replay" aria-label="Replay bouquet bloom">&#8635; Replay</button>
+      <button type="button" id="btn-pause" aria-label="Pause or resume">Pause</button>
+      <button type="button" id="btn-full" aria-label="Toggle fullscreen">&#9974;</button>
+    </nav>
+    <script>
+      // Adaptive density: full quality by default; lighter particle count on
+      // small touch screens / low-core / low-memory devices (original ?q knob).
+      (function () {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          if (!params.has('q')) {
+            var cores = navigator.hardwareConcurrency || 8;
+            var mem = navigator.deviceMemory || 8;
+            var smallTouch = window.matchMedia('(pointer: coarse)').matches &&
+              Math.min(window.innerWidth, window.innerHeight) < 520;
+            var softwareGL = false;
+            try {
+              var probe = document.createElement('canvas');
+              var gl = probe.getContext('webgl2') || probe.getContext('webgl');
+              var ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+              var renderer = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)).toLowerCase() : '';
+              softwareGL = /swiftshader|llvmpipe|software|mesa offscreen/.test(renderer);
+            } catch (e) { /* assume hardware */ }
+            window.__bouquetSoftwareGL = softwareGL;
+            if (softwareGL || cores <= 4 || mem <= 4 || smallTouch) {
+              params.set('q', softwareGL ? '0.08' : '0.6');
+              history.replaceState(null, '', window.location.pathname + '?' + params.toString());
+            }
+          }
+        } catch (e) { /* keep full quality */ }
+      })();
+      // Visible controls drive the original keyboard handlers (R / Space / F).
+      (function () {
+        var paused = false;
+        var pauseBtn = document.getElementById('btn-pause');
+        function send(init) {
+          window.dispatchEvent(new KeyboardEvent('keydown', init));
+        }
+        document.getElementById('btn-replay').addEventListener('click', function () {
+          send({ key: 'r', code: 'KeyR', bubbles: true });
+        });
+        pauseBtn.addEventListener('click', function () {
+          send({ key: ' ', code: 'Space', bubbles: true });
+        });
+        document.getElementById('btn-full').addEventListener('click', function () {
+          send({ key: 'f', code: 'KeyF', bubbles: true });
+        });
+        window.addEventListener('keydown', function (e) {
+          if (e.code === 'Space') {
+            paused = !paused;
+            pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+          } else if (e.key === 'r' || e.key === 'R') {
+            paused = false;
+            pauseBtn.textContent = 'Pause';
+          }
+        });
+      })();
+    </script>
+    <script>
+(function(){const e=document.createElement("link").relList;if(e&&e.supports&&e.supports("modulepreload"))return;for(const r of document.querySelectorAll('link[rel="modulepreload"]'))i(r);new MutationObserver(r=>{for(const s of r)if(s.type==="childList")for(const o of s.addedNodes)o.tagName==="LINK"&&o.rel==="modulepreload"&&i(o)}).observe(document,{childList:!0,subtree:!0});function t(r){const s={};return r.integrity&&(s.integrity=r.integrity),r.referrerPolicy&&(s.referrerPolicy=r.referrerPolicy),r.crossOrigin==="use-credentials"?s.credentials="include":r.crossOrigin==="anonymous"?s.credentials="omit":s.credentials="same-origin",s}function i(r){if(r.ep)return;r.ep=!0;const s=t(r);fetch(r.href,s)}})();function j2(n){return n&&n.__esModule&&Object.prototype.hasOwnProperty.call(n,"default")?n.default:n}var Z2={exports:{}},sv={},K2={exports:{}},bt={};/**
  * @license React
  * react.production.min.js
  *
@@ -4372,10 +4452,7 @@ If you want to offset all timestamps of a track such that the first one is zero,
 `);if(G(this,nt).firstTimestampBehavior==="offset"||G(this,nt).firstTimestampBehavior==="cross-track-offset"){t.firstDecodeTimestamp===void 0&&(t.firstDecodeTimestamp=e);let l;G(this,nt).firstTimestampBehavior==="offset"?l=t.firstDecodeTimestamp:l=Math.min(((o=G(this,mi))==null?void 0:o.firstDecodeTimestamp)??1/0,((a=G(this,oi))==null?void 0:a.firstDecodeTimestamp)??1/0),e-=l,n-=l}if(e<t.lastDecodeTimestamp)throw new Error(`Timestamps must be monotonically increasing (DTS went from ${t.lastDecodeTimestamp*1e6} to ${e*1e6}).`);return t.lastDecodeTimestamp=e,{presentationTimestamp:n,decodeTimestamp:e}};Dh=new WeakSet;iv=function(n){if(G(this,nt).fastStart==="fragmented")throw new Error("Can't finalize individual chunks if 'fastStart' is set to 'fragmented'.");if(n.currentChunk){if(n.finalizedChunks.push(n.currentChunk),G(this,bc).push(n.currentChunk),(n.compactlyCodedChunkTable.length===0||$0(n.compactlyCodedChunkTable).samplesPerChunk!==n.currentChunk.samples.length)&&n.compactlyCodedChunkTable.push({firstChunk:n.finalizedChunks.length,samplesPerChunk:n.currentChunk.samples.length}),G(this,nt).fastStart==="in-memory"){n.currentChunk.offset=0;return}n.currentChunk.offset=G(this,ft).pos;for(let e of n.currentChunk.samples)G(this,ft).write(e.data),e.data=null;Lt(this,qc,Zd).call(this)}};rv=new WeakSet;VM=function(n=!0){if(G(this,nt).fastStart!=="fragmented")throw new Error("Can't finalize a fragment unless 'fastStart' is set to 'fragmented'.");let e=[G(this,mi),G(this,oi)].filter(a=>a&&a.currentChunk);if(e.length===0)return;let t=mW(this,FM)._++;if(t===1){let a=Ag(e,G(this,gc),!0);G(this,ft).writeBox(a)}let i=G(this,ft).pos,r=Y2(t,e);G(this,ft).writeBox(r);{let a=_1(!1),l=0;for(let h of e)for(let d of h.currentChunk.samples)l+=d.size;let f=G(this,ft).measureBox(a)+l;f>=2**32&&(a.largeSize=!0,f=G(this,ft).measureBox(a)+l),a.size=f,G(this,ft).writeBox(a)}for(let a of e){a.currentChunk.offset=G(this,ft).pos,a.currentChunk.moofOffset=i;for(let l of a.currentChunk.samples)G(this,ft).write(l.data),l.data=null}let s=G(this,ft).pos;G(this,ft).seek(G(this,ft).offsets.get(r));let o=Y2(t,e);G(this,ft).writeBox(o),G(this,ft).seek(s);for(let a of e)a.finalizedChunks.push(a.currentChunk),G(this,bc).push(a.currentChunk),a.currentChunk=null;n&&Lt(this,qc,Zd).call(this)};qc=new WeakSet;Zd=function(){G(this,ft)instanceof kM&&G(this,ft).flush()};Pg=new WeakSet;A1=function(){if(G(this,Lh))throw new Error("Cannot add new video or audio chunks after the file has been finalized.")};function q2(n,e){const t=URL.createObjectURL(n),i=Object.assign(document.createElement("a"),{href:t,download:e});document.body.appendChild(i),i.click(),i.remove(),setTimeout(()=>URL.revokeObjectURL(t),1e4)}async function w9({canvas:n,fps:e=30,duration:t=30,renderAt:i,onProgress:r=()=>{}}){const s=n.width,o=n.height,a=Math.round(t*e);if("VideoEncoder"in window){let _=null;for(const x of["avc1.640034","avc1.640033","avc1.640028","avc1.4d0034"])try{if((await VideoEncoder.isConfigSupported({codec:x,width:s,height:o,bitrate:28e6,framerate:e})).supported){_=x;break}}catch{}if(_){const x=new S9({target:new UL,video:{codec:"avc",width:s,height:o,frameRate:e},fastStart:"in-memory"});let y=null;const g=new VideoEncoder({output:(S,w)=>x.addVideoChunk(S,w),error:S=>y=S});g.configure({codec:_,width:s,height:o,bitrate:28e6,framerate:e,latencyMode:"quality"});for(let S=0;S<a;S++){if(y)throw y;i(S/e);const w=new VideoFrame(n,{timestamp:Math.round(S*1e6/e),duration:Math.round(1e6/e)});for(g.encode(w,{keyFrame:S%(e*2)===0}),w.close();g.encodeQueueSize>4;)await new Promise(E=>setTimeout(E,2));S%2===0&&(r(S/a),await new Promise(E=>setTimeout(E,0)))}await g.flush(),x.finalize(),q2(new Blob([x.target.buffer],{type:"video/mp4"}),`rose-bouquet-${s}x${o}-${e}fps.mp4`);return}}const l=n.captureStream(e),f=["video/mp4;codecs=avc1","video/webm;codecs=vp9","video/webm"].find(_=>MediaRecorder.isTypeSupported(_)),h=new MediaRecorder(l,{mimeType:f,videoBitsPerSecond:28e6}),d=[];h.ondataavailable=_=>_.data.size&&d.push(_.data);const p=new Promise(_=>h.onstop=_);h.start(250);const m=performance.now();await new Promise(_=>{const x=()=>{const y=(performance.now()-m)/1e3;i(Math.min(y,t)),r(y/t),y<t?requestAnimationFrame(x):_()};x()}),h.stop(),await p,q2(new Blob(d,{type:f}),`rose-bouquet-${s}x${o}.${f.includes("mp4")?"mp4":"webm"}`)}function M9(){const n=Ae.useMemo(()=>new Un({depthWrite:!1,depthTest:!1,vertexShader:"varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy * 2.0, 0.9999, 1.0); }",fragmentShader:`varying vec2 vUv; void main(){
           float d = length((vUv - vec2(0.5, 0.6)) * vec2(1.0, 0.62));
           vec3 c = mix(vec3(0.03, 0.003, 0.006), vec3(0.002, 0.0, 0.001), smoothstep(0.0, 0.5, d));
-          gl_FragColor = vec4(c, 1.); }`}),[]);return Dt.jsx("mesh",{material:n,frustumCulled:!1,renderOrder:-1,children:Dt.jsx("planeGeometry",{})})}function E9({density:n,playId:e,paused:t,onStats:i,exportRequest:r,onExportProgress:s}){const{size:o,viewport:a,gl:l}=yd(),f=Ae.useMemo(()=>({t:0,live:!0,exporting:!1}),[]),h=Ae.useMemo(()=>({}),[]),d=Ae.useMemo(()=>({uT:{value:0},uWind:{value:.2},uDust:{value:0},uSize:{value:58},uPxScale:{value:1},uDomeC:{value:dM.clone()}}),[]),p=Ae.useMemo(()=>pW(f,d,h),[e]);Ae.useEffect(()=>{const x=new URLSearchParams(window.location.search),y=x.has("t")?Number(x.get("t")):null;return f.live=y===null,p.seek(y===null?0:Math.min(y,Al)),y!==null&&y>Al&&(f.t=y),y===null&&p.play(),()=>p.kill()},[p]),Ae.useEffect(()=>{f.exporting||(t?p.pause():f.live&&p.progress()<1&&p.play(),f.paused=t)},[t]),cM((x,y)=>{d.uPxScale.value=o.height*a.dpr/1920,!f.exporting&&f.live&&!f.paused&&p.progress()>=1&&(f.t+=Math.min(y,.05)),d.uT.value=f.t},-1);const{advance:m,setFrameloop:_}=yd();return Ae.useEffect(()=>{if(!r)return;let x=!1;return(async()=>{f.exporting=!0,p.pause(),_("never");try{await w9({canvas:l.domElement,fps:r.fps,duration:Al,renderAt:y=>{p.seek(Math.min(y,Al)),y>Al&&(f.t=y),d.uT.value=f.t,m(performance.now())},onProgress:s})}catch(y){console.error("export failed",y)}x||(f.exporting=!1,_("always"),s(null),p.seek(0).play())})(),()=>{x=!0}},[r]),Dt.jsxs(Dt.Fragment,{children:[Dt.jsx("color",{attach:"background",args:["#020001"]}),Dt.jsx(M9,{}),Dt.jsx(X6,{uniforms:d,density:n,onStats:i}),Dt.jsx(j6,{cam:h,clock:f}),Dt.jsxs(A6,{multisampling:4,children:[Dt.jsx(b6,{mipmapBlur:!0,luminanceThreshold:.7,luminanceSmoothing:.25,intensity:.32,radius:.55}),Dt.jsx(R6,{eskil:!1,offset:.32,darkness:.7})]})]})}function T9(){const n=()=>{let i=window.innerHeight,r=i*9/16;return r>window.innerWidth&&(r=window.innerWidth,i=r*16/9),{w:Math.floor(r),h:Math.floor(i),dpr:1920/Math.floor(i)}},[e,t]=Ae.useState(n);return Ae.useEffect(()=>{const i=()=>t(n());return window.addEventListener("resize",i),()=>window.removeEventListener("resize",i)},[]),e}function A9(){const n=T9(),e=new URLSearchParams(window.location.search),t=e.has("q")?Number(e.get("q")):1,[i,r]=Ae.useState(0),[s,o]=Ae.useState(!1),[a,l]=Ae.useState(null),[f,h]=Ae.useState(null);return Ae.useEffect(()=>{const d=p=>{var m,_;p.code==="Space"?(p.preventDefault(),o(x=>!x)):p.key==="r"||p.key==="R"?(o(!1),r(x=>x+1)):p.key==="f"||p.key==="F"?document.fullscreenElement?document.exitFullscreen():(_=(m=document.documentElement).requestFullscreen)==null||_.call(m):(p.key==="e"||p.key==="E")&&f===null&&(h(0),l({fps:e.has("xfps")?Number(e.get("xfps")):p.shiftKey?60:30,id:Date.now()}))};return window.addEventListener("keydown",d),()=>window.removeEventListener("keydown",d)},[f]),Dt.jsxs("div",{className:"stage",children:[Dt.jsx("div",{style:{width:n.w,height:n.h},children:Dt.jsx(rG,{dpr:n.dpr,gl:{antialias:!1,preserveDrawingBuffer:!0,powerPreference:"high-performance"},camera:{fov:38,near:.1,far:200,position:[0,1,30]},children:Dt.jsx(E9,{density:t,playId:i,paused:s,exportRequest:a,onExportProgress:h,onStats:d=>{window.__bouquetStats=d,console.info("[bouquet]",d.roses+d.foliage+d.dust,"particles",d)}},i)})}),f!==null&&Dt.jsx("div",{className:"progress",style:{transform:`scaleX(${f})`}})]})}aP(document.getElementById("root")).render(Dt.jsx(A9,{}));</script>
-    <style rel="stylesheet" crossorigin>html,body,#root{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}.stage{width:100vw;height:100vh;display:grid;place-items:center}canvas{display:block}.progress{position:fixed;left:0;bottom:0;width:100%;height:2px;background:#a5122a;transform-origin:left}</style>
-  </head>
-  <body>
-    <div id="root"></div>
-  <div style="position:fixed;left:10px;bottom:8px;z-index:9999;color:rgba(255,255,255,.55);font:11px system-ui;pointer-events:none">Particle Rose Bouquet · original by Argupta99 / Arpita Tech AI · R restart · Space pause · F fullscreen</div></body>
+          gl_FragColor = vec4(c, 1.); }`}),[]);return Dt.jsx("mesh",{material:n,frustumCulled:!1,renderOrder:-1,children:Dt.jsx("planeGeometry",{})})}function E9({density:n,playId:e,paused:t,onStats:i,exportRequest:r,onExportProgress:s}){const{size:o,viewport:a,gl:l}=yd(),f=Ae.useMemo(()=>({t:0,live:!0,exporting:!1}),[]),h=Ae.useMemo(()=>({}),[]),d=Ae.useMemo(()=>({uT:{value:0},uWind:{value:.2},uDust:{value:0},uSize:{value:58},uPxScale:{value:1},uDomeC:{value:dM.clone()}}),[]),p=Ae.useMemo(()=>pW(f,d,h),[e]);Ae.useEffect(()=>{const x=new URLSearchParams(window.location.search),y=x.has("t")?Number(x.get("t")):null;return f.live=y===null,p.seek(y===null?0:Math.min(y,Al)),y!==null&&y>Al&&(f.t=y),y===null&&p.play(),()=>p.kill()},[p]),Ae.useEffect(()=>{f.exporting||(t?p.pause():f.live&&p.progress()<1&&p.play(),f.paused=t)},[t]),cM((x,y)=>{d.uPxScale.value=o.height*a.dpr/1920,!f.exporting&&f.live&&!f.paused&&p.progress()>=1&&(f.t+=Math.min(y,.05)),d.uT.value=f.t},-1);const{advance:m,setFrameloop:_}=yd();return Ae.useEffect(()=>{if(!r)return;let x=!1;return(async()=>{f.exporting=!0,p.pause(),_("never");try{await w9({canvas:l.domElement,fps:r.fps,duration:Al,renderAt:y=>{p.seek(Math.min(y,Al)),y>Al&&(f.t=y),d.uT.value=f.t,m(performance.now())},onProgress:s})}catch(y){console.error("export failed",y)}x||(f.exporting=!1,_("always"),s(null),p.seek(0).play())})(),()=>{x=!0}},[r]),Dt.jsxs(Dt.Fragment,{children:[Dt.jsx("color",{attach:"background",args:["#020001"]}),Dt.jsx(M9,{}),Dt.jsx(X6,{uniforms:d,density:n,onStats:i}),Dt.jsx(j6,{cam:h,clock:f}),Dt.jsxs(A6,{multisampling:window.__bouquetSoftwareGL?0:4,children:[Dt.jsx(b6,{mipmapBlur:!0,luminanceThreshold:.7,luminanceSmoothing:.25,intensity:.32,radius:.55}),Dt.jsx(R6,{eskil:!1,offset:.32,darkness:.7})]})]})}function T9(){const n=()=>{let i=window.innerHeight,r=i*9/16;return r>window.innerWidth&&(r=window.innerWidth,i=r*16/9),{w:Math.floor(r),h:Math.floor(i),dpr:window.__bouquetSoftwareGL?Math.min(.75,1920/Math.floor(i)):1920/Math.floor(i)}},[e,t]=Ae.useState(n);return Ae.useEffect(()=>{const i=()=>t(n());return window.addEventListener("resize",i),()=>window.removeEventListener("resize",i)},[]),e}function A9(){const n=T9(),e=new URLSearchParams(window.location.search),t=e.has("q")?Number(e.get("q")):1,[i,r]=Ae.useState(0),[s,o]=Ae.useState(!1),[a,l]=Ae.useState(null),[f,h]=Ae.useState(null);return Ae.useEffect(()=>{const d=p=>{var m,_;p.code==="Space"?(p.preventDefault(),o(x=>!x)):p.key==="r"||p.key==="R"?(o(!1),r(x=>x+1)):p.key==="f"||p.key==="F"?document.fullscreenElement?document.exitFullscreen():(_=(m=document.documentElement).requestFullscreen)==null||_.call(m):(p.key==="e"||p.key==="E")&&f===null&&(h(0),l({fps:e.has("xfps")?Number(e.get("xfps")):p.shiftKey?60:30,id:Date.now()}))};return window.addEventListener("keydown",d),()=>window.removeEventListener("keydown",d)},[f]),Dt.jsxs("div",{className:"stage",children:[Dt.jsx("div",{style:{width:n.w,height:n.h},children:Dt.jsx(rG,{dpr:n.dpr,gl:{antialias:!1,preserveDrawingBuffer:!0,powerPreference:"high-performance"},camera:{fov:38,near:.1,far:200,position:[0,1,30]},children:Dt.jsx(E9,{density:t,playId:i,paused:s,exportRequest:a,onExportProgress:h,onStats:d=>{window.__bouquetStats=d,console.info("[bouquet]",d.roses+d.foliage+d.dust,"particles",d)}},i)})}),f!==null&&Dt.jsx("div",{className:"progress",style:{transform:`scaleX(${f})`}})]})}aP(document.getElementById("root")).render(Dt.jsx(A9,{}));
+    </script>
+  </body>
 </html>
