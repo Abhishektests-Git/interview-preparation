@@ -1,0 +1,212 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Generative AI — Study Notes</title>
+<style>
+body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#0f172a;color:#e5e7eb;max-width:900px;margin:0 auto;padding:28px;line-height:1.55}
+h1{font-size:2.1em;color:#38bdf8;margin-bottom:4px}
+h2{margin-top:34px;padding:10px 14px;border-radius:10px;background:#1e293b;page-break-after:avoid}
+.star{border:2px solid #f59e0b;border-radius:14px;padding:16px 20px;background:linear-gradient(135deg,#292524,#1f2937)}
+ul{padding-left:24px}li{margin:6px 0;page-break-inside:avoid}
+li::marker{color:#38bdf8;font-size:1.05em}
+li li{font-size:.95em;color:#d1d5db;margin-left:10px}li li::marker{color:#a78bfa}
+li li li{font-size:.9em;color:#9ca3af;margin-left:10px}li li li::marker{color:#f472b6}
+code{background:#0d1117;color:#79c0ff;padding:1px 6px;border-radius:5px}
+pre{background:#0d1117;color:#e6edf3;padding:14px 16px;border-radius:10px;overflow-x:auto;page-break-inside:avoid;font-size:.88em;line-height:1.5}
+.k{color:#ff7b72}.s{color:#a5d6ff}.f{color:#d2a8ff}.c{color:#8b949e;font-style:italic}.n{color:#79c0ff}
+.hook{color:#fbbf24;font-weight:700}b{color:#7dd3fc}
+table{border-collapse:collapse;width:100%;margin:12px 0;page-break-inside:avoid}
+th,td{border:1px solid #334155;padding:8px 10px;text-align:left;font-size:.93em}th{background:#1e293b;color:#7dd3fc}
+.sec{page-break-inside:avoid}
+@page{margin:18mm 14mm;@bottom-center{content:"Generative AI Notes — page " counter(page) " of " counter(pages);color:#9ca3af;font-size:10px}}
+</style></head><body>
+<h1>Generative AI — Study Notes</h1>
+<p>Point-wise revision notes for SDET interviews — awareness level. Original explanations based on topics in Ez Tech Explains' “GENERATIVE AI NOTES” Facebook carousel (15 Dec 2026). Source credit: Ez Tech Explains.</p>
+
+<div class="star"><h2 style="color:#f59e0b;border-left:6px solid #f59e0b">★ One-Glance Revision</h2><ul>
+<li><span class="hook">GenAI creates, ML predicts.</span> Generative AI makes new content — text, image, audio, code.</li>
+<li><b>LLM</b> = large language model; predicts next token by probability.</li>
+<li><b>Token</b> = text chunk; <b>embedding</b> = meaning as numbers; similarity by cosine.</li>
+<li><b>Transformer</b> = attention + feed-forward; attention weighs context.</li>
+<li><b>Training:</b> pre-training → instruction fine-tuning → RLHF.</li>
+<li><b>Prompting</b> guide it, <b>RAG</b> give it your data, <b>fine-tuning</b> retrain it.</li>
+<li><b>Diffusion</b> noise → image; <b>GAN</b> generator vs discriminator.</li>
+<li><b>Agent</b> = LLM + tools + loop: plan, act, observe, repeat.</li>
+<li><b>Temperature / top-p</b> control randomness; low = safe, high = creative.</li>
+<li><b>Hallucination</b> = confident but wrong. Always verify — especially in testing.</li>
+<li><span class="hook">Honest interview line:</span> “I have studied GenAI concepts — LLM, RAG, prompting — and use AI tools for test-case ideas and code review, but I have no GenAI project experience.”</li>
+</ul></div>
+
+<div class="sec"><h2 style="color:#38bdf8;border-left:6px solid #38bdf8">1. What is Generative AI?</h2><ul>
+<li>AI systems that <b>create new content</b> instead of only classifying or predicting
+<ul><li>Text: ChatGPT, Claude, Gemini</li><li>Image: diffusion models</li><li>Audio/video/code: voice, music, video, code generation</li></ul></li>
+<li>Family tree
+<ul><li><b>AI</b> — machines doing smart tasks</li>
+<li><b>ML</b> — learns patterns from data
+<ul><li><b>Deep Learning</b> — ML with large neural networks</li>
+<li><b>Generative AI</b> — deep learning that generates new content</li></ul></li></ul></li>
+<li>Short history
+<ul><li>1960s ELIZA — rule-based chatbot</li><li>2014 GANs — generator vs discriminator</li>
+<li>2017 Transformers — “Attention Is All You Need”</li><li>2020 GPT-3 — scale makes LLMs capable</li>
+<li>2022 ChatGPT — GenAI goes mainstream</li></ul></li>
+<li><span class="hook">Hook: old ML answers “which category?”, GenAI answers “create something new”.</span></li>
+</ul></div>
+
+<div class="sec"><h2 style="color:#a78bfa;border-left:6px solid #a78bfa">2. LLM, Tokens and Embeddings</h2><ul>
+<li><b>LLM (Large Language Model)</b>
+<ul><li>Trained on huge text; core job is <b>next-token prediction</b></li>
+<li>It does not “know” like a database — it predicts probable continuation</li>
+<li>That is why fluency is high but facts can be wrong</li></ul></li>
+<li><b>Token</b>
+<ul><li>Chunk of text — word, part-word or character</li>
+<li>“testing” may be one token; rare words split into pieces</li>
+<li>Context window is measured in tokens, pricing too</li></ul></li>
+<li><b>Embedding</b>
+<ul><li>Meaning converted into a list of numbers (vector)</li>
+<li>Similar meaning → vectors close together</li>
+<li>Measured by <b>cosine similarity</b></li>
+<li>Foundation of search, RAG and recommendations</li></ul></li>
+</ul>
+<pre><span class="c"># embedding idea (illustrative)</span>
+<span class="k">from</span> sentence_transformers <span class="k">import</span> SentenceTransformer
+model = SentenceTransformer(<span class="s">"all-MiniLM-L6-v2"</span>)
+vec = model.<span class="f">encode</span>(<span class="s">"premium not recalculated"</span>)
+<span class="f">print</span>(vec[:<span class="n">5</span>])  <span class="c"># first numbers of meaning-vector</span></pre>
+</div>
+
+<div class="sec"><h2 style="color:#34d399;border-left:6px solid #34d399">3. Transformer and Attention</h2><ul>
+<li><b>Transformer</b> — architecture behind modern LLMs
+<ul><li><b>Attention layers</b> — each token looks at other tokens</li>
+<li><b>Feed-forward layers</b> — process what attention collected</li>
+<li>Stacked many times; parallel training, unlike old RNNs</li></ul></li>
+<li><b>Attention in simple words</b>
+<ul><li>“The policy lapsed because <b>it</b> was not paid” — attention links <i>it</i> to <i>policy/premium</i></li>
+<li>Every token gets a weight for how much other tokens matter</li>
+<li>Multi-head attention = many viewpoints at once: grammar, meaning, position</li></ul></li>
+<li><span class="hook">Hook: attention = highlighter that decides which words to focus on.</span></li>
+</ul></div>
+
+<div class="sec"><h2 style="color:#f472b6;border-left:6px solid #f472b6">4. How LLMs Are Trained</h2><ul>
+<li><b>1. Pre-training</b>
+<ul><li>Read internet-scale text, predict next token</li>
+<li>Result: base model — knowledgeable, not yet obedient</li></ul></li>
+<li><b>2. Instruction fine-tuning</b>
+<ul><li>Trained on instruction → good-answer examples</li>
+<li>Learns to follow requests, formats, tone</li></ul></li>
+<li><b>3. RLHF</b> (Reinforcement Learning from Human Feedback)
+<ul><li>Humans rank answers; model learns preferred style</li>
+<li>Makes it helpful, honest-leaning and safer</li></ul></li>
+<li>Note: Geoffrey Hinton, deep-learning pioneer, Nobel Prize 2024</li>
+</ul></div>
+
+<div class="sec"><h2 style="color:#fbbf24;border-left:6px solid #fbbf24">5. Prompting</h2><ul>
+<li>Good prompt has four parts
+<ul><li><b>Task</b> — what to do</li><li><b>Context</b> — background, data, role of system</li>
+<li><b>Format</b> — table, bullets, JSON, length</li><li><b>Constraints</b> — limits, what to avoid</li></ul></li>
+<li>Techniques
+<ul><li><b>Role prompting</b> — “act as a senior SDET reviewer”</li>
+<li><b>Few-shot</b> — give 2–3 examples, model copies pattern</li>
+<li><b>Chain-of-thought</b> — ask step-by-step reasoning</li>
+<li><b>Decomposition</b> — break big task into small steps</li>
+<li><b>Self-critique</b> — ask model to review its own answer</li></ul></li>
+<li>For testing: prompt for test cases, then <b>verify yourself</b> — AI suggests, tester decides</li>
+</ul>
+<pre><span class="c"># weak vs strong prompt</span>
+<span class="s">"Write test cases"</span>
+<span class="s">"Act as SDET. For sum-assured increase on a 10-year policy
+(6 years passed), give positive, negative, boundary and
+DB-verification cases in a table. Max 12 cases."</span></pre>
+</div>
+
+<div class="sec"><h2 style="color:#38bdf8;border-left:6px solid #38bdf8">6. Image, Audio and Video Generation</h2><ul>
+<li><b>Diffusion models</b> — image generation
+<ul><li>Start from random noise, remove noise step by step</li>
+<li>Guided by text prompt until image appears</li>
+<li><span class="hook">Hook: sculptor removing extra stone — noise to picture.</span></li></ul></li>
+<li><b>GANs</b> (Generative Adversarial Networks)
+<ul><li><b>Generator</b> creates fake images</li>
+<li><b>Discriminator</b> tries to catch fakes</li>
+<li>Both improve by competing</li></ul></li>
+<li>Audio/video
+<ul><li>Text-to-speech, voice cloning, music, video generation</li>
+<li>Caution: consent and deepfake misuse — never clone a voice/face without permission</li></ul></li>
+</ul></div>
+
+<div class="sec"><h2 style="color:#a78bfa;border-left:6px solid #a78bfa">7. RAG — Retrieval-Augmented Generation</h2><ul>
+<li>Problem: LLM does not know your private/latest data, and can hallucinate</li>
+<li>RAG flow
+<ul><li>Split documents into chunks</li>
+<li>Convert chunks to <b>embeddings</b>, store in <b>vector database</b></li>
+<li>User asks question → embed question → find nearest chunks</li>
+<li>Give chunks + question to LLM → answer grounded in your data</li></ul></li>
+<li>Benefits: fresh data, citations possible, no retraining needed</li>
+<li>Testing angle: check retrieval quality separately from answer quality</li>
+</ul>
+<pre><span class="c"># RAG in 4 lines (illustrative)</span>
+chunks = <span class="f">split</span>(docs)
+store.<span class="f">add</span>(<span class="f">embed</span>(chunks))
+context = store.<span class="f">search</span>(<span class="f">embed</span>(question), top_k=<span class="n">3</span>)
+answer = llm.<span class="f">generate</span>(context + question)</pre>
+</div>
+
+<div class="sec"><h2 style="color:#34d399;border-left:6px solid #34d399">8. AI Agents</h2><ul>
+<li><b>Agent</b> = LLM that can <b>act</b>, not only answer
+<ul><li>Has <b>tools</b>: search, calculator, APIs, code execution, browser</li>
+<li>Loop: plan → use tool → observe result → decide next step</li>
+<li>Stops when goal done or limit reached</li></ul></li>
+<li>Chatbot vs agent
+<ul><li>Chatbot: reply text only</li>
+<li>Agent: multi-step task completion with tools</li></ul></li>
+<li>Risks: wrong tool call, loops, cost — needs guardrails and human approval for sensitive actions</li>
+</ul></div>
+
+<div class="sec"><h2 style="color:#f472b6;border-left:6px solid #f472b6">9. Prompting vs RAG vs Fine-Tuning</h2>
+<table><tr><th>Approach</th><th>What changes</th><th>Cost/effort</th><th>Best for</th></tr>
+<tr><td>Prompting</td><td>Instructions only</td><td>Lowest</td><td>Quick tasks, format control</td></tr>
+<tr><td>RAG</td><td>Data given at query time</td><td>Medium</td><td>Private/fresh knowledge, citations</td></tr>
+<tr><td>Fine-tuning</td><td>Model weights retrained</td><td>Highest</td><td>Fixed style/behaviour at scale</td></tr></table>
+<ul><li><span class="hook">Rule: prompt first, RAG for knowledge, fine-tune last.</span></li></ul>
+</div>
+
+<div class="sec"><h2 style="color:#fbbf24;border-left:6px solid #fbbf24">10. Temperature and Top-p</h2><ul>
+<li>LLM gives probabilities for next token; sampling picks one</li>
+<li><b>Temperature</b>
+<ul><li>Low (0–0.3): predictable, factual, repeatable — code, extraction</li>
+<li>High (0.8–1.2): varied, creative — stories, brainstorming</li></ul></li>
+<li><b>Top-p</b> (nucleus sampling)
+<ul><li>Pick from smallest set of tokens covering p probability</li>
+<li>Top-p 0.9 = consider tokens making top 90% probability mass</li></ul></li>
+<li>For test automation: low temperature — you want stable output</li>
+</ul>
+<pre>response = client.chat.<span class="f">create</span>(
+    model=<span class="s">"model-name"</span>,
+    messages=[{<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: <span class="s">"Summarise this defect"</span>}],
+    temperature=<span class="n">0.2</span>, top_p=<span class="n">0.9</span>)</pre>
+</div>
+
+<div class="sec"><h2 style="color:#38bdf8;border-left:6px solid #38bdf8">11. Hallucinations, Limits and Evaluation</h2><ul>
+<li><b>Hallucination</b> — confident, fluent, wrong output
+<ul><li>Fake citations, invented APIs, wrong numbers</li>
+<li>Cause: probability prediction, not fact lookup</li></ul></li>
+<li>Other limits
+<ul><li><b>Knowledge cutoff</b> — no events after training date unless RAG/tools</li>
+<li>Reasoning failures on long/multi-step problems</li>
+<li>Bias from training data; privacy risk if sensitive data pasted</li></ul></li>
+<li><b>Evaluation</b> — how professionals check GenAI
+<ul><li>Golden dataset: fixed questions with expected answers</li>
+<li>Metrics: accuracy, groundedness, relevance, toxicity</li>
+<li>Human review for high-risk output; regression set on every model/prompt change</li></ul></li>
+<li>SDET angle: treat LLM output like any system under test — test cases, expected results, repeatability, negative cases</li>
+</ul></div>
+
+<div class="sec"><h2 style="color:#a78bfa;border-left:6px solid #a78bfa">12. Interview Q&amp;A — Quick Fire</h2><ul>
+<li><b>What is an LLM?</b> — model trained on huge text to predict next token; powers chatbots.</li>
+<li><b>Token vs word?</b> — token is chunk; word may be one or many tokens.</li>
+<li><b>Embedding use?</b> — semantic search and RAG retrieval by meaning.</li>
+<li><b>Why attention?</b> — lets model weigh which context words matter.</li>
+<li><b>RAG vs fine-tuning?</b> — RAG adds knowledge at query time; fine-tuning changes behaviour by retraining.</li>
+<li><b>Agent vs chatbot?</b> — agent uses tools in a loop to complete tasks.</li>
+<li><b>Temperature for code?</b> — low, for stable predictable output.</li>
+<li><b>Hallucination handling?</b> — RAG grounding, citations, verification, evaluation set, human review.</li>
+<li><b>GenAI in your testing?</b> — concepts studied; AI tools for test-case ideas/code review; no GenAI project claim.</li>
+</ul></div>
+
+<p style="color:#9ca3af;font-size:.9em">Source credit: topics from Ez Tech Explains, “GENERATIVE AI NOTES” Facebook carousel, 15 Dec 2026. Explanations written originally for revision. Awareness-level notes for SDET interviews.</p>
+</body></html>
