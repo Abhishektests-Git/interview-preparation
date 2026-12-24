@@ -61,7 +61,6 @@
     .primary-nav__link:hover { color: #f97316; }
     .header-actions { display: flex; gap: 10px; align-items: center; }
     .header-user { display: flex; gap: 10px; align-items: center; }
-    #logout-button { position: fixed; top: 64px; right: 16px; z-index: 1000; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
     .header-user__welcome { font-weight: 600; white-space: nowrap; }
 
     /* ---------- Search ---------- */
@@ -257,7 +256,12 @@
           <li class="primary-nav__item"><a class="primary-nav__link" href="#home">Home</a></li>
           <li class="primary-nav__item"><a class="primary-nav__link" href="#products">Products</a></li>
           <li class="primary-nav__item"><a class="primary-nav__link" href="#deals">Deals</a></li>
-          <li class="primary-nav__item hidden" id="profile-nav-item"><a class="primary-nav__link" id="profile-nav-link" data-testid="profile-nav-link" href="#profile">My Profile</a></li>
+          <li class="primary-nav__item hidden" id="profile-nav-item" style="position:relative">
+            <a class="primary-nav__link" id="profile-nav-link" data-testid="profile-nav-link" href="#profile">My Profile</a>
+            <div class="hidden" id="profile-menu" data-testid="profile-menu" style="position:absolute;top:100%;left:0;background:#fff;border:1px solid #ddd;border-radius:8px;padding:8px;z-index:1000;box-shadow:0 4px 14px rgba(0,0,0,.15)">
+              <button class="btn btn--secondary" id="logout-button" data-testid="logout-button" type="button">Logout</button>
+            </div>
+          </li>
           <li class="primary-nav__item" id="login-nav-item"><a class="primary-nav__link" href="#login-section">Login</a></li>
           <li class="primary-nav__item"><a class="primary-nav__link" id="checkout-nav-link" data-testid="checkout-nav-link" href="#checkout-section">Checkout</a></li>
         </ul>
@@ -273,7 +277,7 @@
       <div class="header-actions">
         <div class="header-user hidden" id="header-user" data-testid="header-user">
           <span class="header-user__welcome" id="welcome-message" data-testid="welcome-message" role="status"></span>
-          <button class="btn btn--secondary header-action" id="logout-button" data-testid="logout-button" type="button">Logout</button>
+          
         </div>
         <button class="btn btn--secondary header-action" data-testid="wishlist-button" aria-label="Open wishlist" type="button">
           Wishlist (<span class="header-action__count" id="wishlist-count" data-testid="wishlist-count">0</span>)
@@ -907,7 +911,7 @@
     $("checkout-nav-link").onclick = (event) => { event.preventDefault(); showCheckoutPage(); };
     $("proceed-to-checkout").onclick = showCheckoutPage;
     $("back-to-cart").onclick = showCartPage;
-    $("profile-nav-link").onclick=(e)=>{e.preventDefault();showProfilePage();};
+    $("profile-nav-link").onclick=(e)=>{e.preventDefault();$("profile-menu").classList.toggle("hidden");showProfilePage();};
     $("back-from-profile").onclick=showHomePage;
     document.querySelectorAll('a[href="#home"], a[href="#products"], a[href="#deals"], a[href="#login-section"]')
       .forEach((link) => link.addEventListener("click", showHomePage));
