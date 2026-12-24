@@ -258,7 +258,7 @@
           <li class="primary-nav__item"><a class="primary-nav__link" href="#deals">Deals</a></li>
           <li class="primary-nav__item hidden" id="profile-nav-item" style="position:relative">
             <a class="primary-nav__link" id="profile-nav-link" data-testid="profile-nav-link" href="#profile">My Profile</a>
-            <div class="hidden" id="profile-menu" data-testid="profile-menu" style="position:absolute;top:100%;left:0;background:#fff;border:1px solid #ddd;border-radius:8px;padding:8px;z-index:1000;box-shadow:0 4px 14px rgba(0,0,0,.15)">
+            <div class="hidden" id="profile-menu" data-testid="profile-menu" style="position:absolute;top:calc(100% + 8px);left:0;background:#fff;border:1px solid #ddd;border-radius:8px;padding:8px;z-index:1000;box-shadow:0 4px 14px rgba(0,0,0,.15)">
               <button class="btn btn--secondary" id="logout-button" data-testid="logout-button" type="button">Logout</button>
             </div>
           </li>
@@ -949,9 +949,10 @@
         $("profile-created").textContent=user.created; }
       message.textContent = ok ? "Welcome, " + user.name + "! Login successful." : "Invalid email or password";
       message.className = "form-message " + (ok ? "form-message--success" : "form-message--error");
-      if (ok) setLoggedInState(true);
+      if (ok) { localStorage.setItem("urbancart-user", JSON.stringify(user)); setLoggedInState(true); }
     };
     $("logout-button").onclick = () => {
+      localStorage.removeItem("urbancart-user");
       setLoggedInState(false);
       $("password").value = "";
       const message = $("login-message");
@@ -1091,6 +1092,10 @@
     /* Initial render */
     renderProducts();
     updateCart();
+    (function(){ try{ const u=JSON.parse(localStorage.getItem("urbancart-user")); if(u){ $("welcome-message").textContent="Welcome, "+u.name+"!";
+      $("profile-name").textContent=u.name; $("profile-email").textContent=u.email; $("profile-gender").textContent=u.gender;
+      $("profile-country").textContent=u.country; $("profile-city").textContent=u.city; $("profile-phone").textContent=u.phone;
+      $("profile-created").textContent=u.created; setLoggedInState(true); } }catch(e){} })();
   </script>
 </body>
 </html>
