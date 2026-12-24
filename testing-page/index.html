@@ -1,0 +1,226 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UrbanKart — Online Shopping for Electronics, Fashion, Home & Books</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;color:#111827;background:#f3f4f6}
+.top{background:#111827;color:#fff;text-align:center;padding:8px;font-size:13px}
+header{background:#fff;padding:14px 28px;display:flex;gap:22px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:9;box-shadow:0 2px 12px #0001}
+.logo{display:flex;gap:10px;align-items:center;text-decoration:none;color:#111827;font-size:26px;font-weight:800}.logo span{color:#f97316}
+nav{display:flex;gap:18px}nav a{color:#374151;text-decoration:none;font-weight:600}
+.search{margin-left:auto;display:flex}.search input{width:300px;padding:11px;border:1px solid #d1d5db;border-radius:8px 0 0 8px}
+button{background:#f97316;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}button:hover{background:#ea580c}
+.secondary{background:#fff;color:#111827;border:1px solid #d1d5db}.search button{border-radius:0 8px 8px 0}
+main{max-width:1240px;margin:auto;padding:22px}.hero{background:linear-gradient(120deg,#111827,#1e3a5f);color:#fff;border-radius:18px;padding:34px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.hero h1{font-size:40px;margin:0 0 10px}.badge{background:#f97316;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}.card,.panel{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px #0001;position:relative}
+.card img{width:100%;height:190px;object-fit:cover;border-radius:10px}.wish{position:absolute;right:24px;top:24px;background:#fff;color:#dc2626;border-radius:50%;width:38px;height:38px;padding:0;font-size:20px}
+.price{font-size:22px;font-weight:800}.mrp{text-decoration:line-through;color:#6b7280}.off{color:#15803d;font-weight:800}.stars{color:#f59e0b}.muted{color:#6b7280}
+.controls{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}.controls label,form label{display:grid;gap:6px;font-weight:600}
+input,select,textarea{padding:10px;border:1px solid #d1d5db;border-radius:8px}form{display:grid;gap:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:850px){.two{grid-template-columns:1fr}.search input{width:180px}}
+.check{display:flex!important;align-items:center;gap:8px}.hidden{display:none!important}.success{background:#dcfce7;border:1px solid #22c55e;padding:14px;border-radius:10px}.error{color:#b91c1c;font-weight:700}
+table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #e5e7eb;text-align:left}.qty button{padding:4px 10px}
+footer{background:#111827;color:#d1d5db;padding:30px;margin-top:36px}footer a{color:#fff;margin-right:18px}
+#toast{position:fixed;right:20px;bottom:20px;background:#111827;color:#fff;padding:14px 18px;border-radius:10px;z-index:20}
+.paybox{border:1px solid #e5e7eb;border-radius:12px;padding:16px;display:grid;gap:12px;background:#f9fafb}.paybox legend{font-weight:800;padding:0 6px}.card-preview{background:linear-gradient(120deg,#111827,#374151);color:#fff;border-radius:14px;padding:18px;letter-spacing:2px}.card-preview .num{font-size:20px;margin:14px 0}.methods{display:flex;gap:10px;flex-wrap:wrap}.methods label{border:1px solid #d1d5db;border-radius:10px;padding:10px 14px;background:#fff;cursor:pointer}.failure{background:#fee2e2;border:1px solid #ef4444;padding:14px;border-radius:10px}.summary{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:16px;margin-top:14px}
+</style></head><body>
+<div class="top">Free delivery on orders over ₹999 · Use promo code WELCOME10 for 10% off</div>
+<header>
+<a class="logo" href="#home" aria-label="UrbanKart home"><img alt="Practice Store logo" width="46" height="46" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Crect width='96' height='96' rx='18' fill='%23f97316'/%3E%3Ctext x='48' y='64' font-size='46' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EU%3C/text%3E%3C/svg%3E">Urban<span>Kart</span></a>
+<nav aria-label="Main navigation"><a href="#home">Home</a><a href="#products">Products</a><a href="#deals">Deals</a><a href="#login-section">Login</a><a href="#checkout-section">Checkout</a></nav>
+<div class="search" role="search"><label for="search-input">Search</label><input id="search-input" data-testid="search-input" type="search" placeholder="Search for products, brands and more"><button id="search-button" data-testid="search-button">Search</button></div>
+<button class="secondary" data-testid="wishlist-button" aria-label="Open wishlist">Wishlist (<span id="wishlist-count" data-testid="wishlist-count">0</span>)</button>
+<button id="cart-button" data-testid="cart-button" aria-label="Open cart">Cart (<span id="cart-count" data-testid="cart-count">0</span>)</button>
+</header>
+<main id="home">
+<section class="hero" id="deals"><div><span class="badge">Festive Sale</span><h1>Up to 60% off top brands</h1><p>Electronics, fashion, home essentials and books — delivered to your doorstep.</p><p>Test login: <strong>test@example.com</strong> / <strong>Password123</strong></p></div><div><h2>Deal of the Day</h2><p>Wireless Headphones at ₹2,999</p><p class="stars">★★★★★ 4.6 (2,314 ratings)</p></div></section>
+
+<div class="two" style="margin-top:18px">
+<section class="panel" id="login-section"><h2>Login</h2><form id="login-form" data-testid="login-form" novalidate>
+<label for="email">Email<input id="email" data-testid="email-input" type="email" placeholder="Enter email"></label>
+<label for="password">Password<input id="password" data-testid="password-input" type="password" placeholder="Enter password"></label>
+<label class="check" for="remember-me"><input id="remember-me" data-testid="remember-me" type="checkbox"> Remember me</label>
+<button data-testid="login-button" title="Login button" type="submit">Log in</button>
+<p id="login-message" data-testid="login-message" role="status"></p><a href="#forgot-password">Forgot password?</a></form></section>
+
+<section class="panel"><h2>Create Account</h2><form id="register-form" data-testid="register-form">
+<label for="full-name">Full name<input id="full-name" data-testid="full-name" placeholder="Enter full name"></label>
+<label for="country">Country<select id="country" data-testid="country-select"><option value="">Select country</option><option>India</option><option>USA</option><option>UK</option></select></label>
+<fieldset><legend>Gender</legend><label class="check"><input type="radio" name="gender" value="male"> Male</label><label class="check"><input type="radio" name="gender" value="female"> Female</label></fieldset>
+<button data-testid="register-button">Register</button><p id="register-message" role="status"></p></form></section></div>
+
+<section id="products"><h2>Shop Products</h2><p class="muted">Home / Products</p>
+<div class="controls">
+<label for="category-filter">Category<select id="category-filter" data-testid="category-filter"><option value="all">All categories</option><option value="electronics">Electronics</option><option value="fashion">Fashion</option><option value="home">Home</option><option value="books">Books</option><option value="sports">Sports & Fitness</option><option value="beauty">Beauty & Personal Care</option></select></label>
+<label for="sort-select">Sort by<select id="sort-select" data-testid="sort-select"><option value="featured">Featured</option><option value="price-low">Price: Low to High</option><option value="price-high">Price: High to Low</option><option value="rating">Rating</option><option value="name">Name A-Z</option></select></label>
+<label for="price-filter">Max price<select id="price-filter" data-testid="price-filter"><option value="999999">Any price</option><option value="1000">Under ₹1,000</option><option value="3000">Under ₹3,000</option><option value="5000">Under ₹5,000</option></select></label>
+<label class="check" for="in-stock"><input id="in-stock" data-testid="in-stock-filter" type="checkbox"> In stock only</label>
+</div>
+<p id="result-count" data-testid="result-count" role="status"></p>
+<div id="product-grid" class="grid" data-testid="product-grid"></div><p id="no-results" class="hidden">No products found</p></section>
+
+<section id="cart-drawer" class="panel hidden" data-testid="cart-drawer" style="margin-top:20px"><h2>Shopping Cart</h2>
+<div id="cart-items" data-testid="cart-items"></div>
+<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><label for="promo-code">Promo code<input id="promo-code" data-testid="promo-code" placeholder="Enter promo code"></label><button id="apply-promo" data-testid="apply-promo" style="align-self:end">Apply promo</button><span id="promo-message" data-testid="promo-message" role="status"></span></div>
+<div class="summary" data-testid="order-summary"><h3>Order Summary</h3>
+<p>Subtotal: <strong id="subtotal" data-testid="subtotal">₹0</strong></p>
+<p>Discount: <strong id="discount" data-testid="discount">₹0</strong></p>
+<p>Delivery: <strong id="delivery" data-testid="delivery">₹0</strong></p>
+<p>Total: <strong id="cart-total" data-testid="cart-total">₹0</strong></p></div>
+<button id="clear-cart" data-testid="clear-cart" class="secondary">Clear cart</button> <a href="#checkout-section">Proceed to checkout</a></section>
+
+<section class="panel" id="checkout-section" style="margin-top:20px"><h2>Checkout</h2><form id="checkout-form" data-testid="checkout-form">
+<label for="checkout-name">Name<input id="checkout-name" data-testid="checkout-name" placeholder="Enter your name" required></label>
+<label for="checkout-phone">Phone<input id="checkout-phone" data-testid="checkout-phone" placeholder="Enter phone number"></label>
+<label for="checkout-address">Address<textarea id="checkout-address" data-testid="checkout-address" placeholder="Enter delivery address" required></textarea></label>
+<div class="two"><label for="checkout-city">City<input id="checkout-city" data-testid="checkout-city" placeholder="Enter city"></label>
+<label for="checkout-pincode">PIN code<input id="checkout-pincode" data-testid="checkout-pincode" placeholder="Enter PIN code" inputmode="numeric" maxlength="6"></label></div>
+<label for="payment-method">Payment method<select id="payment-method" data-testid="payment-method"><option value="card">Card</option><option value="upi">UPI</option><option value="cod">Cash on Delivery</option></select></label>
+<div class="methods" role="radiogroup" aria-label="Payment options">
+<label class="check"><input type="radio" name="pay-option" value="card" data-testid="pay-option-card" checked> Credit / Debit Card</label>
+<label class="check"><input type="radio" name="pay-option" value="upi" data-testid="pay-option-upi"> UPI</label>
+<label class="check"><input type="radio" name="pay-option" value="cod" data-testid="pay-option-cod"> Cash on Delivery</label></div>
+
+<fieldset class="paybox" id="card-payment" data-testid="card-payment"><legend>Card Payment</legend>
+<div class="card-preview" data-testid="card-preview"><div>UrbanKart Pay</div><div class="num" id="card-preview-number">•••• •••• •••• ••••</div><div><span id="card-preview-name">YOUR NAME</span> &nbsp; <span id="card-preview-expiry">MM/YY</span> &nbsp; <span id="card-type" data-testid="card-type"></span></div></div>
+<p class="muted">Demo test card: <strong data-testid="test-card-hint">4111 1111 1111 1111</strong>, any future expiry (e.g. 12/30), CVV <strong>123</strong>. Declined test card: 4000 0000 0000 0002.</p>
+<label for="card-number">Card number<input id="card-number" data-testid="card-number" placeholder="1234 5678 9012 3456" inputmode="numeric" autocomplete="cc-number" maxlength="19"></label>
+<label for="card-name">Name on card<input id="card-name" data-testid="card-name" placeholder="Enter name on card" autocomplete="cc-name"></label>
+<div class="two"><label for="card-expiry">Expiry date<input id="card-expiry" data-testid="card-expiry" placeholder="MM/YY" inputmode="numeric" autocomplete="cc-exp" maxlength="5"></label>
+<label for="card-cvv">CVV<input id="card-cvv" data-testid="card-cvv" type="password" placeholder="123" inputmode="numeric" autocomplete="cc-csc" maxlength="4"></label></div>
+<label for="emi-select">EMI options<select id="emi-select" data-testid="emi-select"><option value="full">Pay in full</option><option value="3">3 months EMI</option><option value="6">6 months EMI</option><option value="12">12 months EMI</option></select></label>
+<label class="check" for="save-card"><input id="save-card" data-testid="save-card" type="checkbox"> Save card for future payments</label>
+</fieldset>
+
+<fieldset class="paybox hidden" id="upi-payment" data-testid="upi-payment"><legend>UPI Payment</legend>
+<div class="methods"><label class="check"><input type="radio" name="upi-app" value="Google Pay" checked> Google Pay</label><label class="check"><input type="radio" name="upi-app" value="PhonePe"> PhonePe</label><label class="check"><input type="radio" name="upi-app" value="Paytm"> Paytm</label></div>
+<label for="upi-id">UPI ID<input id="upi-id" data-testid="upi-id" placeholder="yourname@upi"></label>
+<p class="muted">Demo UPI ID: <strong>test@upi</strong></p></fieldset>
+
+<fieldset class="paybox hidden" id="cod-payment" data-testid="cod-payment"><legend>Cash on Delivery</legend>
+<p>Pay in cash or by card when your order is delivered. Please keep the exact amount ready.</p></fieldset>
+
+<p>Amount to pay: <strong id="payment-amount" data-testid="payment-amount">₹0</strong></p>
+<button id="place-order-button" data-testid="place-order-button" title="Place order button">Place order</button>
+<p id="payment-error" data-testid="payment-error" class="error hidden" role="alert"></p>
+<p id="payment-failure" data-testid="payment-failure" class="failure hidden" role="alert"></p>
+<p id="payment-success" data-testid="payment-success" class="success hidden" role="status"></p>
+<div id="order-confirmation" data-testid="order-confirmation" class="success hidden" role="status">
+<h3>Order confirmed</h3>
+<p id="order-success" data-testid="order-success">Order placed successfully! Thank you for shopping with UrbanKart.</p>
+<p>Order ID: <strong id="order-id" data-testid="order-id"></strong></p>
+<p>Payment method: <strong id="order-payment-method" data-testid="order-payment-method"></strong></p>
+<p>Amount paid: <strong id="order-amount" data-testid="order-amount"></strong></p>
+<p>Estimated delivery: <strong id="delivery-date" data-testid="delivery-date"></strong></p>
+</div>
+</form></section>
+</main>
+<footer><a href="#home">About us</a><a href="#products">Shop</a><a href="#login-section">My account</a><a href="#contact">Contact us</a><a href="#returns">Returns</a><p>© 2026 UrbanKart · Practice Store for automation testing</p></footer>
+<div id="toast" data-testid="toast" class="hidden" role="status"></div>
+<script>
+const products=[
+{id:1,name:"Wireless Headphones",brand:"SoundMax",category:"electronics",price:2999,mrp:5999,rating:4.6,reviews:2314,stock:12,alt:"Wireless Headphones product image",c1:"#1e3a5f",c2:"#f97316",desc:"Bluetooth 5.3, 60-hour battery, noise isolation"},
+{id:2,name:"Smart Watch",brand:"FitTrack",category:"electronics",price:4999,mrp:8999,rating:4.4,reviews:1876,stock:8,alt:"Smart Watch product image",c1:"#064e3b",c2:"#34d399",desc:"AMOLED display, SpO2 and sleep tracking"},
+{id:3,name:"Running Shoes",brand:"StrideX",category:"fashion",price:2499,mrp:4999,rating:4.5,reviews:3421,stock:20,alt:"Running Shoes product image",c1:"#7f1d1d",c2:"#fca5a5",desc:"Breathable mesh, cushioned sole"},
+{id:4,name:"Cotton T-Shirt",brand:"UrbanThread",category:"fashion",price:799,mrp:1499,rating:4.2,reviews:964,stock:0,alt:"Cotton T-Shirt product image",c1:"#581c87",c2:"#c4b5fd",desc:"100% combed cotton, regular fit"},
+{id:5,name:"Ceramic Mug",brand:"HomeNest",category:"home",price:399,mrp:799,rating:4.7,reviews:512,stock:35,alt:"Ceramic Mug product image",c1:"#9a3412",c2:"#fdba74",desc:"350 ml, microwave and dishwasher safe"},
+{id:6,name:"Desk Lamp",brand:"BrightLite",category:"home",price:1299,mrp:2499,rating:4.3,reviews:728,stock:15,alt:"Desk Lamp product image",c1:"#374151",c2:"#fbbf24",desc:"3 brightness levels, USB rechargeable"},
+{id:7,name:"Java Programming Book",brand:"TechPress",category:"books",price:899,mrp:1299,rating:4.8,reviews:1105,stock:25,alt:"Java Programming Book product image",c1:"#1e40af",c2:"#93c5fd",desc:"OOP, collections and interview questions"},
+{id:8,name:"Playwright Testing Book",brand:"QA Books",category:"books",price:1099,mrp:1599,rating:4.9,reviews:643,stock:18,alt:"Playwright Testing Book product image",c1:"#065f46",c2:"#6ee7b7",desc:"Locators, fixtures, POM and CI integration"},
+{id:9,name:"Bluetooth Speaker",brand:"SoundMax",category:"electronics",price:1999,mrp:3999,rating:4.5,reviews:1543,stock:22,alt:"Bluetooth Speaker product image",c1:"#0f766e",c2:"#5eead4",desc:"20W output, IPX7 waterproof, 24-hour playtime"},
+{id:10,name:"Laptop Stand",brand:"ErgoDesk",category:"electronics",price:1499,mrp:2999,rating:4.4,reviews:876,stock:30,alt:"Laptop Stand product image",c1:"#334155",c2:"#94a3b8",desc:"Aluminium, 6 height levels, foldable"},
+{id:11,name:"Wireless Mouse",brand:"ClickPro",category:"electronics",price:999,mrp:1999,rating:4.6,reviews:4210,stock:45,alt:"Wireless Mouse product image",c1:"#111827",c2:"#6b7280",desc:"2.4 GHz, silent clicks, 18-month battery"},
+{id:12,name:"Mechanical Keyboard",brand:"KeyForge",category:"electronics",price:3499,mrp:6999,rating:4.7,reviews:1320,stock:14,alt:"Mechanical Keyboard product image",c1:"#312e81",c2:"#818cf8",desc:"Hot-swappable switches, RGB backlight"},
+{id:13,name:"Denim Jacket",brand:"UrbanThread",category:"fashion",price:2199,mrp:3999,rating:4.3,reviews:689,stock:16,alt:"Denim Jacket product image",c1:"#1e3a8a",c2:"#60a5fa",desc:"Classic fit, washed blue denim"},
+{id:14,name:"Sneakers",brand:"StrideX",category:"fashion",price:3299,mrp:5999,rating:4.6,reviews:2875,stock:19,alt:"Sneakers product image",c1:"#991b1b",c2:"#f87171",desc:"Lightweight knit upper, EVA sole"},
+{id:15,name:"Leather Wallet",brand:"CraftHide",category:"fashion",price:1199,mrp:2499,rating:4.5,reviews:1932,stock:40,alt:"Leather Wallet product image",c1:"#78350f",c2:"#d97706",desc:"Genuine leather, RFID protection, 8 card slots"},
+{id:16,name:"Sunglasses",brand:"SunRay",category:"fashion",price:1599,mrp:3199,rating:4.2,reviews:754,stock:0,alt:"Sunglasses product image",c1:"#854d0e",c2:"#facc15",desc:"UV400 polarised lenses"},
+{id:17,name:"Air Fryer",brand:"KitchenPro",category:"home",price:5999,mrp:11999,rating:4.6,reviews:5230,stock:11,alt:"Air Fryer product image",c1:"#7c2d12",c2:"#fb923c",desc:"5.5L, 8 presets, 85% less oil"},
+{id:18,name:"Cotton Bedsheet",brand:"HomeNest",category:"home",price:1299,mrp:2599,rating:4.4,reviews:2214,stock:33,alt:"Cotton Bedsheet product image",c1:"#155e75",c2:"#67e8f9",desc:"King size, 144 TC cotton, 2 pillow covers"},
+{id:19,name:"Water Bottle",brand:"HydraSteel",category:"home",price:699,mrp:1299,rating:4.7,reviews:6102,stock:60,alt:"Water Bottle product image",c1:"#075985",c2:"#38bdf8",desc:"1L stainless steel, 24h cold / 12h hot"},
+{id:20,name:"Table Clock",brand:"BrightLite",category:"home",price:899,mrp:1799,rating:4.1,reviews:432,stock:21,alt:"Table Clock product image",c1:"#365314",c2:"#a3e635",desc:"Silent sweep, alarm with snooze"},
+{id:21,name:"Selenium Testing Book",brand:"QA Books",category:"books",price:999,mrp:1499,rating:4.8,reviews:918,stock:27,alt:"Selenium Testing Book product image",c1:"#14532d",c2:"#4ade80",desc:"WebDriver, TestNG, POM and framework design"},
+{id:22,name:"System Design Book",brand:"TechPress",category:"books",price:1399,mrp:1999,rating:4.9,reviews:1765,stock:23,alt:"System Design Book product image",c1:"#581c87",c2:"#a78bfa",desc:"Scaling, caching, load balancing, interviews"},
+{id:23,name:"SQL Practice Book",brand:"DataPress",category:"books",price:749,mrp:1199,rating:4.6,reviews:845,stock:31,alt:"SQL Practice Book product image",c1:"#831843",c2:"#f472b6",desc:"Joins, window functions, 200 practice questions"},
+{id:24,name:"Yoga Mat",brand:"FlexFit",category:"sports",price:899,mrp:1799,rating:4.5,reviews:3345,stock:38,alt:"Yoga Mat product image",c1:"#065f46",c2:"#34d399",desc:"6mm anti-skid, extra long, carry strap"},
+{id:25,name:"Dumbbell Set",brand:"PowerHouse",category:"sports",price:2799,mrp:4999,rating:4.7,reviews:1298,stock:13,alt:"Dumbbell Set product image",c1:"#27272a",c2:"#71717a",desc:"Adjustable 2x10 kg, anti-roll design"},
+{id:26,name:"Cricket Bat",brand:"StrikeKing",category:"sports",price:3499,mrp:5999,rating:4.4,reviews:967,stock:9,alt:"Cricket Bat product image",c1:"#713f12",c2:"#eab308",desc:"English willow, full size, free cover"},
+{id:27,name:"Vitamin C Serum",brand:"GlowLab",category:"beauty",price:599,mrp:1199,rating:4.3,reviews:4521,stock:50,alt:"Vitamin C Serum product image",c1:"#9d174d",c2:"#f9a8d4",desc:"15% vitamin C, 30 ml, all skin types"},
+{id:28,name:"Hair Dryer",brand:"StylePro",category:"beauty",price:1799,mrp:3499,rating:4.5,reviews:2103,stock:17,alt:"Hair Dryer product image",c1:"#701a75",c2:"#e879f9",desc:"2000W, 3 heat settings, cool shot"}];
+let cart={},wishlist=new Set(),promo=0;
+const $=id=>document.getElementById(id),money=n=>"₹"+Math.round(n).toLocaleString('en-IN');
+function img(p){return "data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='700' height='440'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${p.c1}'/><stop offset='1' stop-color='${p.c2}'/></linearGradient></defs><rect width='700' height='440' fill='url(#g)'/><circle cx='350' cy='175' r='92' fill='white' opacity='.92'/><text x='350' y='195' font-size='58' text-anchor='middle' font-family='Arial' font-weight='bold' fill='${p.c1}'>${p.name.split(' ').map(w=>w[0]).join('')}</text><text x='350' y='340' font-size='34' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>${p.name}</text><text x='350' y='382' font-size='24' text-anchor='middle' fill='white' font-family='Arial'>${p.brand}</text></svg>`)}
+function toast(t){let e=$('toast');e.textContent=t;e.classList.remove('hidden');setTimeout(()=>e.classList.add('hidden'),2200)}
+function render(){
+ let q=$('search-input').value.toLowerCase(),cat=$('category-filter').value,sort=$('sort-select').value,max=+$('price-filter').value,stock=$('in-stock').checked;
+ let list=products.filter(p=>(cat==='all'||p.category===cat)&&p.price<=max&&(!stock||p.stock>0)&&(p.name+' '+p.brand).toLowerCase().includes(q));
+ if(sort==='price-low')list.sort((a,b)=>a.price-b.price);if(sort==='price-high')list.sort((a,b)=>b.price-a.price);
+ if(sort==='rating')list.sort((a,b)=>b.rating-a.rating);if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
+ $('product-grid').innerHTML=list.map(p=>{let off=Math.round((1-p.price/p.mrp)*100);return `<article class="card" data-testid="product-${p.id}" data-category="${p.category}">
+ <img alt="${p.alt}" src="${img(p)}"><button class="wish" data-testid="wishlist-${p.id}" data-wish="${p.id}" aria-label="Add ${p.name} to wishlist" title="Add to wishlist">${wishlist.has(p.id)?'♥':'♡'}</button>
+ <p class="muted">${p.brand}</p><h3>${p.name}</h3><p class="stars">★★★★★ ${p.rating} <span class="muted">(${p.reviews.toLocaleString('en-IN')} ratings)</span></p>
+ <p>${p.desc}</p><p><span class="price">${money(p.price)}</span> <span class="mrp">${money(p.mrp)}</span> <span class="off">${off}% off</span></p>
+ <p>${p.stock?'<span class="off">In stock</span> · Free delivery tomorrow':'<span class="error">Out of stock</span>'}</p>
+ <button data-testid="add-to-cart-${p.id}" data-add="${p.id}" title="Add ${p.name} to cart" ${p.stock?'':'disabled'}>Add to cart</button></article>`}).join('');
+ $('result-count').textContent=list.length+' product(s) found';$('no-results').classList.toggle('hidden',list.length>0);
+ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{cart[b.dataset.add]=(cart[b.dataset.add]||0)+1;update();toast('Added to cart')});
+ document.querySelectorAll('[data-wish]').forEach(b=>b.onclick=()=>{let id=+b.dataset.wish;wishlist.has(id)?wishlist.delete(id):wishlist.add(id);$('wishlist-count').textContent=wishlist.size;render();toast('Wishlist updated')});
+}
+function update(){
+ let ids=Object.keys(cart),count=ids.reduce((s,id)=>s+cart[id],0),sub=ids.reduce((s,id)=>s+products.find(p=>p.id==id).price*cart[id],0);
+ let disc=sub*promo,del=sub===0||sub-disc>=999?0:79;
+ $('cart-count').textContent=count;
+ $('cart-items').innerHTML=ids.length?`<table><tr><th>Product</th><th>Quantity</th><th>Price</th><th>Action</th></tr>${ids.map(id=>{let p=products.find(x=>x.id==id);return `<tr data-testid="cart-item-${id}"><td>${p.name}</td><td class="qty"><button data-dec="${id}" data-testid="decrease-${id}" aria-label="Decrease quantity">-</button> <span data-testid="quantity-${id}">${cart[id]}</span> <button data-inc="${id}" data-testid="increase-${id}" aria-label="Increase quantity">+</button></td><td>${money(p.price*cart[id])}</td><td><button data-remove="${id}" data-testid="remove-${id}" class="secondary">Remove</button></td></tr>`}).join('')}</table>`:'<p>Your cart is empty</p>';
+ $('subtotal').textContent=money(sub);$('discount').textContent='-'+money(disc);$('delivery').textContent=del?money(del):'FREE';$('cart-total').textContent=money(sub-disc+del);$('payment-amount').textContent=money(sub-disc+del);
+ document.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{cart[b.dataset.inc]++;update()});
+ document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{let id=b.dataset.dec;cart[id]--;if(cart[id]<1)delete cart[id];update()});
+ document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{delete cart[b.dataset.remove];update()});
+}
+['search-input','category-filter','sort-select','price-filter','in-stock'].forEach(id=>$(id).addEventListener('input',render));
+$('search-button').onclick=render;$('cart-button').onclick=()=>$('cart-drawer').classList.toggle('hidden');
+$('clear-cart').onclick=()=>{cart={};promo=0;update()};
+$('apply-promo').onclick=()=>{if($('promo-code').value.trim().toUpperCase()==='WELCOME10'){promo=.10;$('promo-message').textContent='Promo applied: 10% off'}else{promo=0;$('promo-message').textContent='Invalid promo code'}update()};
+$('login-form').onsubmit=e=>{e.preventDefault();let ok=$('email').value.trim()==='test@example.com'&&$('password').value==='Password123';$('login-message').textContent=ok?'Welcome, Test User! Login successful.':'Invalid email or password';$('login-message').className=ok?'success':'error'};
+$('register-form').onsubmit=e=>{e.preventDefault();$('register-message').textContent='Registration successful'};
+
+function setMethod(m){$('payment-method').value=m;document.querySelectorAll('input[name=pay-option]').forEach(r=>r.checked=r.value===m);
+ $('card-payment').classList.toggle('hidden',m!=='card');$('upi-payment').classList.toggle('hidden',m!=='upi');$('cod-payment').classList.toggle('hidden',m!=='cod')}
+$('payment-method').onchange=e=>setMethod(e.target.value);
+document.querySelectorAll('input[name=pay-option]').forEach(r=>r.onchange=()=>setMethod(r.value));
+function luhn(n){let s=0,d=false;for(let i=n.length-1;i>=0;i--){let x=+n[i];if(d){x*=2;if(x>9)x-=9}s+=x;d=!d}return n.length>=13&&s%10===0}
+$('card-number').addEventListener('input',e=>{let v=e.target.value.replace(/\D/g,'').slice(0,16);e.target.value=v.replace(/(\d{4})(?=\d)/g,'$1 ');
+ $('card-preview-number').textContent=e.target.value||'•••• •••• •••• ••••';
+ $('card-type').textContent=v.startsWith('4')?'VISA':/^5[1-5]/.test(v)?'MASTERCARD':/^3[47]/.test(v)?'AMEX':''});
+$('card-name').addEventListener('input',e=>$('card-preview-name').textContent=(e.target.value||'YOUR NAME').toUpperCase());
+$('card-expiry').addEventListener('input',e=>{let v=e.target.value.replace(/\D/g,'').slice(0,4);e.target.value=v.length>2?v.slice(0,2)+'/'+v.slice(2):v;
+ $('card-preview-expiry').textContent=e.target.value||'MM/YY'});
+$('card-cvv').addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,4));
+function payError(msg){let e=$('payment-error');e.textContent=msg;e.classList.remove('hidden')}
+function validatePayment(m){
+ if(!Object.keys(cart).length)return 'Your cart is empty. Add a product before placing the order.';
+ if(m==='card'){let num=$('card-number').value.replace(/\s/g,'');
+  if(!luhn(num))return 'Invalid card number. Please check and try again. Demo card: 4111 1111 1111 1111';
+  if(!$('card-name').value.trim())return 'Please enter the name on card.';
+  let ex=$('card-expiry').value.match(/^(\d{2})\/(\d{2})$/);if(!ex||+ex[1]<1||+ex[1]>12)return 'Invalid expiry date. Use MM/YY format.';
+  let exp=new Date(2000+ +ex[2],+ex[1],0);if(exp<new Date())return 'Card has expired. Please use a future expiry date.';
+  if(!/^\d{3,4}$/.test($('card-cvv').value))return 'Invalid CVV. Enter the 3-digit CVV (demo: 123).';
+  if(num==='4000000000000002')return 'DECLINED';
+  return ''}
+ if(m==='upi'){let v=$('upi-id').value.trim();if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(v))return 'Invalid UPI ID. Demo UPI ID: test@upi';return ''}
+ return ''}
+$('checkout-form').onsubmit=e=>{e.preventDefault();
+ ['payment-error','payment-failure','payment-success','order-confirmation'].forEach(id=>$(id).classList.add('hidden'));
+ let m=$('payment-method').value,err=validatePayment(m);
+ if(err==='DECLINED'){let f=$('payment-failure');f.textContent='Payment failed: card declined by bank. Please try another card or payment method.';f.classList.remove('hidden');return}
+ if(err){payError(err);return}
+ let btn=$('place-order-button'),amount=$('payment-amount').textContent;
+ btn.disabled=true;btn.textContent='Processing payment...';
+ setTimeout(()=>{btn.disabled=false;btn.textContent='Place order';
+  let label=m==='card'?'Card':m==='upi'?'UPI':'Cash on Delivery';
+  let s=$('payment-success');s.textContent=m==='cod'?'Order placed. Pay '+amount+' on delivery.':'Payment successful! '+amount+' paid via '+label+'.';s.classList.remove('hidden');
+  $('order-id').textContent='UK'+Date.now().toString().slice(-8);
+  $('order-payment-method').textContent=label;$('order-amount').textContent=amount;
+  $('delivery-date').textContent=new Date(Date.now()+3*864e5).toDateString();
+  $('order-confirmation').classList.remove('hidden');
+  cart={};promo=0;update();toast('Order placed successfully')},800)};
+
+render();update();
+</script></body></html>
