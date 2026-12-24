@@ -879,14 +879,14 @@
       $("home-view").classList.add("hidden");
       $("checkout-view").classList.add("hidden");
       $("cart-view").classList.remove("hidden");
-      document.body.dataset.page = "cart";
+      document.body.dataset.page = "cart"; $("logout-button").classList.add("hidden");
       window.scrollTo(0, 0);
     }
     function showCheckoutPage() {
       $("home-view").classList.add("hidden");
       $("cart-view").classList.add("hidden");
       $("checkout-view").classList.remove("hidden");
-      document.body.dataset.page = "checkout";
+      document.body.dataset.page = "checkout"; $("logout-button").classList.add("hidden");
       window.scrollTo(0, 0);
     }
     function showProfilePage() {
@@ -899,7 +899,7 @@
       $("checkout-view").classList.add("hidden");
       $("profile-view").classList.add("hidden");
       $("home-view").classList.remove("hidden");
-      document.body.dataset.page = "home";
+      document.body.dataset.page = "home"; $("logout-button").classList.add("hidden");
       window.scrollTo(0, 0);
     }
     $("cart-button").onclick = showCartPage;
@@ -907,7 +907,7 @@
     $("checkout-nav-link").onclick = (event) => { event.preventDefault(); showCheckoutPage(); };
     $("proceed-to-checkout").onclick = showCheckoutPage;
     $("back-to-cart").onclick = showCartPage;
-    $("profile-nav-link").onclick=(e)=>{e.preventDefault();$("logout-button").classList.toggle("hidden");showProfilePage();};
+    $("profile-nav-link").onclick=(e)=>{e.preventDefault();$("logout-button").classList.remove("hidden");showProfilePage();};
     $("back-from-profile").onclick=showHomePage;
     document.querySelectorAll('a[href="#home"], a[href="#products"], a[href="#deals"], a[href="#login-section"]')
       .forEach((link) => link.addEventListener("click", showHomePage));
