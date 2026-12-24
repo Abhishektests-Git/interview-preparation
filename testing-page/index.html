@@ -451,10 +451,13 @@
 
       <div class="cart-panel__actions">
         <button class="btn btn--secondary" id="clear-cart" data-testid="clear-cart" type="button">Clear cart</button>
-        <a class="btn" href="#checkout-section">Proceed to checkout</a>
+        <button class="btn" id="proceed-to-checkout" data-testid="proceed-to-checkout" type="button">Proceed to checkout</button>
       </div>
     </section>
 
+    </div>
+    <div class="checkout-view hidden" id="checkout-view" data-testid="checkout-view" data-component="checkout-view">
+      <button class="btn btn--secondary cart-view__back-button" id="back-to-cart" data-testid="back-to-cart" type="button">&larr; Back to cart</button>
     <section class="checkout-panel" id="checkout-section" aria-labelledby="checkout-title" data-component="checkout">
       <h2 class="checkout-panel__title" id="checkout-title">Checkout</h2>
       <form class="checkout-form" id="checkout-form" data-testid="checkout-form">
@@ -856,19 +859,30 @@
     /* Cart page view: fresh page instead of scrolling */
     function showCartPage() {
       $("home-view").classList.add("hidden");
+      $("checkout-view").classList.add("hidden");
       $("cart-view").classList.remove("hidden");
       document.body.dataset.page = "cart";
       window.scrollTo(0, 0);
     }
+    function showCheckoutPage() {
+      $("home-view").classList.add("hidden");
+      $("cart-view").classList.add("hidden");
+      $("checkout-view").classList.remove("hidden");
+      document.body.dataset.page = "checkout";
+      window.scrollTo(0, 0);
+    }
     function showHomePage() {
       $("cart-view").classList.add("hidden");
+      $("checkout-view").classList.add("hidden");
       $("home-view").classList.remove("hidden");
       document.body.dataset.page = "home";
       window.scrollTo(0, 0);
     }
     $("cart-button").onclick = showCartPage;
     $("back-to-shopping").onclick = showHomePage;
-    $("checkout-nav-link").onclick = (event) => { event.preventDefault(); showCartPage(); };
+    $("checkout-nav-link").onclick = (event) => { event.preventDefault(); showCheckoutPage(); };
+    $("proceed-to-checkout").onclick = showCheckoutPage;
+    $("back-to-cart").onclick = showCartPage;
     document.querySelectorAll('a[href="#home"], a[href="#products"], a[href="#deals"], a[href="#login-section"]')
       .forEach((link) => link.addEventListener("click", showHomePage));
     $("clear-cart").onclick = () => { cart = {}; promo = 0; updateCart(); };
