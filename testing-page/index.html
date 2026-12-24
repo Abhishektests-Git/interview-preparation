@@ -416,16 +416,16 @@
 
     <div class="profile-view hidden" id="profile-view" data-testid="profile-view">
       <button class="btn btn--secondary cart-view__back-button" id="back-from-profile" data-testid="back-from-profile" type="button">&larr; Back to shopping</button>
-      <section class="account-card" aria-labelledby="profile-title">
+      <section class="account-card" aria-labelledby="profile-title" style="max-width:560px;margin:24px auto;padding:32px;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.12)">
         <h2 id="profile-title">My Profile</h2>
-        <dl>
-          <div><dt>Name:</dt><dd id="profile-name" data-testid="profile-name"></dd></div>
-          <div><dt>Email:</dt><dd id="profile-email" data-testid="profile-email"></dd></div>
-          <div><dt>Gender:</dt><dd id="profile-gender" data-testid="profile-gender"></dd></div>
-          <div><dt>Country:</dt><dd id="profile-country" data-testid="profile-country"></dd></div>
-          <div><dt>City:</dt><dd id="profile-city" data-testid="profile-city"></dd></div>
-          <div><dt>Phone:</dt><dd id="profile-phone" data-testid="profile-phone"></dd></div>
-          <div><dt>Member since:</dt><dd id="profile-created" data-testid="profile-created"></dd></div>
+        <dl style="display:grid;gap:0;margin:0">
+          <div style="display:flex;justify-content:space-between;gap:24px;padding:14px 4px;border-bottom:1px solid #e5e7eb"><dt style="font-weight:700;color:#374151">Name:</dt><dd id="profile-name" data-testid="profile-name" style="margin:0;text-align:right"></dd></div>
+          <div style="display:flex;justify-content:space-between;gap:24px;padding:14px 4px;border-bottom:1px solid #e5e7eb"><dt style="font-weight:700;color:#374151">Email:</dt><dd id="profile-email" data-testid="profile-email" style="margin:0;text-align:right"></dd></div>
+          <div style="display:flex;justify-content:space-between;gap:24px;padding:14px 4px;border-bottom:1px solid #e5e7eb"><dt style="font-weight:700;color:#374151">Gender:</dt><dd id="profile-gender" data-testid="profile-gender" style="margin:0;text-align:right"></dd></div>
+          <div style="display:flex;justify-content:space-between;gap:24px;padding:14px 4px;border-bottom:1px solid #e5e7eb"><dt style="font-weight:700;color:#374151">Country:</dt><dd id="profile-country" data-testid="profile-country" style="margin:0;text-align:right"></dd></div>
+          <div style="display:flex;justify-content:space-between;gap:24px;padding:14px 4px;border-bottom:1px solid #e5e7eb"><dt style="font-weight:700;color:#374151">City:</dt><dd id="profile-city" data-testid="profile-city" style="margin:0;text-align:right"></dd></div>
+          <div style="display:flex;justify-content:space-between;gap:24px;padding:14px 4px;border-bottom:1px solid #e5e7eb"><dt style="font-weight:700;color:#374151">Phone:</dt><dd id="profile-phone" data-testid="profile-phone" style="margin:0;text-align:right"></dd></div>
+          <div style="display:flex;justify-content:space-between;gap:24px;padding:14px 4px;border-bottom:1px solid #e5e7eb"><dt style="font-weight:700;color:#374151">Member since:</dt><dd id="profile-created" data-testid="profile-created" style="margin:0;text-align:right"></dd></div>
         </dl>
       </section>
     </div>
