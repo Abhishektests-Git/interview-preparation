@@ -16,8 +16,9 @@
     .pd[hidden]{display:none}
     .pd-back{background:#fff;border:1px solid #d7dce3;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;margin-bottom:16px}
     .pd-grid{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:28px;background:#fff;border:1px solid #e3e7ee;border-radius:14px;padding:24px}
-    .pd-media{background:#f1f5f9;border-radius:12px;min-height:320px;display:flex;align-items:center;justify-content:center;font-size:9rem;position:relative}
-    .pd-badge{position:absolute;top:12px;left:12px;background:#fb641b;color:#fff;font-size:.8rem;font-weight:700;padding:4px 10px;border-radius:999px}
+    .pd-media{background:#f1f5f9;border-radius:12px;min-height:320px;display:flex;align-items:center;justify-content:center;font-size:9rem;position:relative;overflow:hidden}
+    .pd-media img{width:100%;height:100%;min-height:320px;object-fit:cover;display:block}
+    .pd-badge{position:absolute;top:12px;left:12px;z-index:1;background:#fb641b;color:#fff;font-size:.8rem;font-weight:700;padding:4px 10px;border-radius:999px}
     .pd-brand{text-transform:uppercase;letter-spacing:.06em;color:#64748b;font-size:.82rem;font-weight:700;margin:0 0 6px}
     .pd-title{margin:0 0 8px;font-size:1.7rem;line-height:1.25}
     .pd-rating{color:#b45309;font-weight:700;margin:0 0 10px}
@@ -43,12 +44,13 @@
     .pd-review .stars{color:#b45309;letter-spacing:.1em}
     .pd-related{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
     .pd-related-card{border:1px solid #e3e7ee;border-radius:12px;padding:16px;background:#fff;text-align:left;font:inherit;cursor:pointer;width:100%}
+    .pd-related-card img{width:100%;height:130px;object-fit:cover;border-radius:8px;display:block}
     .pd-related-card .emoji{font-size:3rem;display:block;text-align:center;padding:12px 0}
     .pd-related-card .name{font-weight:700;display:block;margin:6px 0}
     .pd-related-card .price{font-weight:800}
     @media (max-width:760px){
       .pd{padding:14px 10px 36px}.pd-grid{grid-template-columns:1fr;padding:16px;gap:18px}
-      .pd-media{min-height:220px;font-size:6.5rem}.pd-title{font-size:1.4rem}
+      .pd-media,.pd-media img{min-height:220px}.pd-media{font-size:6.5rem}.pd-title{font-size:1.4rem}
       .pd-actions{flex-direction:column}.pd-actions button{flex:none;width:100%}
       .pd-related{grid-template-columns:repeat(2,1fr)}
       .pd-section{padding:16px}.pd-specs th{width:42%}
@@ -74,17 +76,22 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const text = (el, sel) => { const n = el.querySelector(sel); return n ? n.textContent.trim().replace(/\s+/g, " ") : ""; };
   const seedOf = (s) => [...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const CART_SEL = '[data-add], [data-add-to-cart], [data-testid^="add-to-cart"]';
+  const WISH_SEL = '[data-wish], [data-add-to-wishlist], [data-testid^="wishlist-"]';
 
-  function categoryOf(p) {
+  function categoryOf(card, p) {
+    const map = { electronics: "Electronics", fashion: "Fashion", home: "Home & Kitchen",
+      books: "Books", sports: "Sports & Fitness", beauty: "Beauty & Personal Care" };
+    if (card.dataset.category && map[card.dataset.category]) return map[card.dataset.category];
     const hay = (p.title + " " + p.desc + " " + p.brand).toLowerCase();
-    if (/book|novel|paperback|author|fiction|guide to/.test(hay)) return "Books";
-    if (/shoe|sneaker|shirt|dress|jacket|jeans|kurta|saree|watch|bag|fashion|clothing/.test(hay)) return "Fashion";
-    if (/sofa|lamp|chair|table|kitchen|cookware|bedsheet|curtain|home|mixer|kettle/.test(hay)) return "Home & Kitchen";
+    if (/book|novel|paperback|author|fiction/.test(hay)) return "Books";
+    if (/shoe|sneaker|shirt|dress|jacket|jeans|kurta|saree|watch|bag|fashion/.test(hay)) return "Fashion";
+    if (/sofa|lamp|chair|table|kitchen|cookware|bedsheet|curtain|mixer|kettle/.test(hay)) return "Home & Kitchen";
     return "Electronics";
   }
 
   function variantsOf(p) {
-    if (p.category === "Fashion") return [
+    if (p.category === "Fashion" || p.category === "Sports & Fitness") return [
       { label: "Size", options: ["S", "M", "L", "XL"] },
       { label: "Colour", options: ["Black", "Blue", "White"] }];
     if (p.category === "Books") return [
@@ -93,6 +100,9 @@
     if (p.category === "Home & Kitchen") return [
       { label: "Colour", options: ["Natural", "White", "Grey"] },
       { label: "Pack size", options: ["Single", "Pack of 2", "Pack of 4"] }];
+    if (p.category === "Beauty & Personal Care") return [
+      { label: "Size", options: ["50 ml", "100 ml", "200 ml"] },
+      { label: "Pack size", options: ["Single", "Pack of 2"] }];
     return [
       { label: "Colour", options: ["Black", "White", "Blue"] },
       { label: "Storage / Model", options: ["Standard", "Plus", "Pro"] }];
@@ -102,28 +112,33 @@
     const priceEl = card.querySelector(".product-card__price");
     const priceMatch = priceEl ? priceEl.textContent.match(/₹[\d,]+/) : null;
     const ratingText = text(card, ".product-card__rating");
-    const rating = parseFloat(ratingText) || 0;
-    const reviewsMatch = ratingText.match(/\(([\d,]+)\)/);
-    const stock = text(card, ".product-card__stock");
-    const cartBtn = card.querySelector('[data-add-to-cart], [data-testid="add-to-cart"]');
+    const ratingMatch = ratingText.match(/(\d+(?:\.\d+)?)/);
+    const reviewsMatch = ratingText.match(/\(([\d,]+)/);
+    const stock = text(card, ".product-card__availability, .product-card__stock");
+    const cartBtn = card.querySelector(CART_SEL);
+    const img = card.querySelector(".product-card__image, img");
     const p = {
       id: card.dataset.productId || text(card, ".product-card__title"),
-      brand: text(card, ".product-card__brand"),
+      brand: card.dataset.brand || text(card, ".product-card__brand"),
       title: text(card, ".product-card__title"),
-      desc: text(card, ".product-card__desc"),
-      emoji: text(card, ".product-card__emoji") || "🛍️",
-      badge: text(card, ".product-card__badge"),
-      price: priceMatch ? priceMatch[0] : "",
-      rating, reviews: reviewsMatch ? reviewsMatch[1] : "0",
-      stock, out: /out of stock/i.test(stock) || !!(cartBtn && cartBtn.disabled),
+      desc: text(card, ".product-card__description, .product-card__desc"),
+      img: img ? (img.currentSrc || img.src || "") : "",
+      emoji: "🛍️",
+      badge: text(card, ".product-card__discount, .product-card__badge"),
+      price: priceMatch ? priceMatch[0]
+        : (card.dataset.price ? "₹" + Number(card.dataset.price).toLocaleString("en-IN") : ""),
+      rating: ratingMatch ? parseFloat(ratingMatch[1]) : 0,
+      reviews: reviewsMatch ? reviewsMatch[1] : "0",
+      stock,
+      out: card.dataset.inStock === "false" || /out of stock/i.test(stock) || !!(cartBtn && cartBtn.disabled),
       card
     };
-    p.category = categoryOf(p);
+    p.category = categoryOf(card, p);
     return p;
   }
 
   function refreshCatalogue() {
-    document.querySelectorAll('.product-card[data-testid="product-card"], .product-card').forEach((card) => {
+    document.querySelectorAll(".product-card").forEach((card) => {
       if (detail.contains(card)) return;
       const p = readCard(card);
       if (p.id && p.title) catalogue.set(p.id, p);
@@ -174,7 +189,9 @@
     detail.innerHTML = `
       <button type="button" class="pd-back" id="back-to-products" data-testid="back-button">← Back to products</button>
       <div class="pd-grid">
-        <div class="pd-media" data-testid="detail-media">${p.badge ? `<span class="pd-badge">${esc(p.badge)}</span>` : ""}<span aria-hidden="true">${esc(p.emoji)}</span></div>
+        <div class="pd-media" data-testid="detail-media">${p.badge ? `<span class="pd-badge">${esc(p.badge)}</span>` : ""}${p.img
+          ? `<img src="${esc(p.img)}" alt="${esc(p.title)}">`
+          : `<span aria-hidden="true">${esc(p.emoji)}</span>`}</div>
         <div>
           <p class="pd-brand" data-testid="detail-brand">${esc(p.brand)}</p>
           <h1 class="pd-title" id="detail-title" data-testid="detail-title">${esc(p.title)}</h1>
@@ -204,7 +221,7 @@
       ${related.length ? `<section class="pd-section" data-testid="related-products"><h2>Related products</h2>
         <div class="pd-related">${related.map((r) => `
           <button type="button" class="pd-related-card" data-testid="related-product" data-product-id="${esc(r.id)}">
-            <span class="emoji" aria-hidden="true">${esc(r.emoji)}</span>
+            ${r.img ? `<img src="${esc(r.img)}" alt="">` : `<span class="emoji" aria-hidden="true">${esc(r.emoji)}</span>`}
             <span class="name">${esc(r.title)}</span>
             <span>★ ${r.rating ? r.rating.toFixed(1) : "—"}</span><br>
             <span class="price">${esc(r.price)}</span></button>`).join("")}</div></section>` : ""}`;
@@ -239,9 +256,7 @@
     const status = detail.querySelector("#detail-status");
     refreshCatalogue();
     const entry = catalogue.get(current.id) || current;
-    const sel = kind === "cart" ? '[data-add-to-cart], [data-testid="add-to-cart"]'
-                                : '[data-add-to-wishlist], [data-testid="add-to-wishlist"]';
-    const btn = entry.card && entry.card.querySelector(sel);
+    const btn = entry.card && entry.card.querySelector(kind === "cart" ? CART_SEL : WISH_SEL);
     const variantText = Object.entries(selected).map(([k, v]) => k + ": " + v).join(" · ");
     if (!btn || btn.disabled) {
       if (status) status.textContent = kind === "cart" ? "This item is currently unavailable." : "Wishlist is unavailable for this item.";
