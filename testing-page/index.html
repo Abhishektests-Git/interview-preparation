@@ -237,7 +237,7 @@
 <body class="page" data-page="home">
 
   <div class="announcement-bar" data-component="announcement-bar">
-    Free delivery on orders over ₹999 · Use promo code WELCOME10 for 10% off
+    Free delivery on orders over ₹999
   </div>
 
   <header class="site-header" data-component="site-header">
@@ -283,7 +283,6 @@
         <span class="hero-banner__badge">Festive Sale</span>
         <h1 class="hero-banner__title" id="hero-title">Up to 60% off top brands</h1>
         <p class="hero-banner__subtitle">Electronics, fashion, home essentials and books — delivered to your doorstep.</p>
-        <p class="hero-banner__test-login">Test login: <strong>test@example.com</strong> / <strong>Password123</strong></p>
       </div>
       <aside class="hero-banner__deal-card" aria-label="Deal of the Day">
         <h2 class="hero-banner__deal-title">Deal of the Day</h2>
@@ -513,7 +512,7 @@
             </div>
           </div>
           <p class="payment-panel__hint">
-            Demo test card: <strong data-testid="test-card-hint">4111 1111 1111 1111</strong>,
+            </strong>,
             any future expiry (e.g. 12/30), CVV <strong>123</strong>.
             Declined test card: 4000 0000 0000 0002.
           </p>
@@ -922,7 +921,7 @@
       if (method === "card") {
         const number = $("card-number").value.replace(/\s/g, "");
         if (!isValidCardNumber(number)) {
-          return "Invalid card number. Please check and try again. Demo card: 4111 1111 1111 1111";
+          return "Invalid card number. Please check and try again.";
         }
         if (!$("card-name").value.trim()) return "Please enter the name on card.";
         const expiry = $("card-expiry").value.match(/^(\d{2})\/(\d{2})$/);
