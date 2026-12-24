@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PolicyKart - Life Insurance, Pension & Annuity Plans</title>
+<meta name="description" content="PolicyKart insurance practice website: life, pension and annuity plans, premium calculator, quotes, claims and servicing.">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#17233b;background:#f6f8fc;line-height:1.5}
+a{color:#0b5ed7}header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #dbe3f0;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.logo{font-size:1.4rem;font-weight:800;color:#073b7a}.logo span{color:#0a9d6c}nav{display:flex;flex-wrap:wrap;gap:8px}nav a{text-decoration:none;padding:10px 12px;border-radius:999px;background:#eef3fb;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.wrap{max-width:1120px;margin:auto;padding:16px}.hero{background:linear-gradient(135deg,#073b7a,#0a9d6c);color:#fff;border-radius:20px;padding:28px 20px;display:grid;gap:16px}.hero h1{margin:0;font-size:clamp(1.8rem,6vw,3.2rem);line-height:1.1}.hero img{width:100%;height:auto;border-radius:14px;background:#fff}
+.btn,button{background:#0a9d6c;color:#fff;border:0;border-radius:12px;padding:13px 18px;font-weight:700;cursor:pointer;min-height:48px;font-size:1rem;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.btn.secondary,button.secondary{background:#073b7a}button:active,.btn:active{transform:scale(.98)}
+section{margin:26px 0}h2{font-size:clamp(1.4rem,4vw,2rem)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.card{background:#fff;border:1px solid #dbe3f0;border-radius:16px;padding:18px;box-shadow:0 4px 18px rgba(0,0,0,.05)}.card img{width:100%;height:auto;border-radius:12px}.price{font-size:1.3rem;font-weight:800;color:#073b7a}
+form{display:grid;gap:12px}label{font-weight:700;display:grid;gap:6px}input,select,textarea{width:100%;padding:13px;border:1px solid #aebbd2;border-radius:10px;font-size:1rem;min-height:48px;background:#fff}textarea{min-height:90px}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.result{background:#e8f7f1;border:1px solid #9fd8c3;padding:14px;border-radius:12px;font-weight:700}.error{background:#fdecec;border:1px solid #f3b3b3;padding:12px;border-radius:12px;color:#8a1f1f}.hidden{display:none!important}table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:10px;border:1px solid #dbe3f0;text-align:left}.tablewrap{overflow-x:auto;border-radius:12px}footer{background:#073b7a;color:#fff;padding:24px 16px;text-align:center}.hint{color:#52627a;font-size:.95rem}
+@media(max-width:640px){.wrap{padding:12px}header{padding:10px}nav{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}nav a{white-space:nowrap}.hero{padding:22px 16px}.btn,button{width:100%}.grid{grid-template-columns:1fr}input,select,textarea{font-size:16px}}
+</style>
+</head>
+<body>
+<header data-testid="site-header"><div class="logo" data-testid="logo">Policy<span>Kart</span></div><nav aria-label="Main navigation"><a href="#plans" data-testid="nav-plans">Plans</a><a href="#calculator" data-testid="nav-calculator">Premium Calculator</a><a href="#quote" data-testid="nav-quote">Get a Quote</a><a href="#login" data-testid="nav-login">Login</a><a href="#dashboard" data-testid="nav-dashboard">My Policies</a><a href="#claim" data-testid="nav-claim">Claim</a><a href="#servicing" data-testid="nav-servicing">Servicing</a></nav></header>
+<main class="wrap">
+<section class="hero" data-testid="hero-section"><h1 data-testid="hero-heading">Protect your family. Plan your retirement.</h1><p>Compare life insurance, pension and annuity plans, calculate your premium in seconds and manage your policies online.</p><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='360'%3E%3Crect width='800' height='360' fill='%23e8f7f1'/%3E%3Ccircle cx='400' cy='150' r='90' fill='%230a9d6c'/%3E%3Cpath d='M400 80 L500 150 V300 H300 V150 Z' fill='%23073b7a'/%3E%3Ctext x='400' y='335' font-size='28' text-anchor='middle' fill='%23073b7a' font-family='Arial'%3EPolicyKart Family Protection%3C/text%3E%3C/svg%3E" alt="Illustration of a protected family home under a shield"><div class="row"><a class="btn" href="#calculator" data-testid="hero-calculate-btn">Calculate Premium</a><a class="btn secondary" href="#quote" data-testid="hero-quote-btn">Get a Quote</a></div></section>
+
+<section id="plans" data-testid="plans-section"><h2>Insurance Plans</h2><div class="grid">
+<article class="card" data-testid="plan-life"><img alt="Life insurance plan illustration" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='240'%3E%3Crect width='600' height='240' fill='%23dbeafe'/%3E%3Ctext x='300' y='130' font-size='36' text-anchor='middle' font-family='Arial' fill='%23073b7a'%3ELife Cover%3C/text%3E%3C/svg%3E"><h3>Life Insurance Plan</h3><p>Term life cover up to ₹2 crore with accidental and critical illness riders.</p><p class="price">From ₹499/month</p><button type="button" data-testid="select-life-plan" onclick="selectPlan('Life Insurance Plan')">Select Life Plan</button></article>
+<article class="card" data-testid="plan-pension"><img alt="Pension plan illustration" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='240'%3E%3Crect width='600' height='240' fill='%23fef3c7'/%3E%3Ctext x='300' y='130' font-size='36' text-anchor='middle' font-family='Arial' fill='%237c4a03'%3EPension Plan%3C/text%3E%3C/svg%3E"><h3>Pension Plan</h3><p>Build a retirement corpus and receive a regular pension after age 60.</p><p class="price">From ₹1,000/month</p><button type="button" data-testid="select-pension-plan" onclick="selectPlan('Pension Plan')">Select Pension Plan</button></article>
+<article class="card" data-testid="plan-annuity"><img alt="Annuity plan illustration" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='240'%3E%3Crect width='600' height='240' fill='%23dcfce7'/%3E%3Ctext x='300' y='130' font-size='36' text-anchor='middle' font-family='Arial' fill='%23166534'%3EAnnuity Plan%3C/text%3E%3C/svg%3E"><h3>Annuity Plan</h3><p>Guaranteed lifelong income with monthly, quarterly or yearly payouts.</p><p class="price">From ₹5,000/month income</p><button type="button" data-testid="select-annuity-plan" onclick="selectPlan('Annuity Plan')">Select Annuity Plan</button></article>
+</div></section>
+
+<section id="calculator" class="card" data-testid="calculator-section"><h2>Premium Calculator</h2><form id="calculator-form" data-testid="calculator-form"><div class="row">
+<label for="age">Age (years)<input id="age" name="age" type="number" min="18" max="75" value="30" placeholder="Enter your age" data-testid="calculator-age" required></label>
+<label for="term">Policy Term (years)<input id="term" name="term" type="number" min="5" max="40" value="20" placeholder="Enter policy term" data-testid="calculator-term" required></label>
+<label for="sum-assured">Sum Assured (₹)<input id="sum-assured" name="sumAssured" type="number" min="100000" step="10000" value="1000000" placeholder="Enter sum assured" data-testid="calculator-sum-assured" required></label>
+<label for="plan-type">Plan Type<select id="plan-type" data-testid="calculator-plan-type"><option>Life Insurance Plan</option><option>Pension Plan</option><option>Annuity Plan</option></select></label></div>
+<button type="submit" data-testid="calculate-premium-btn">Calculate Premium</button></form><p class="result hidden" id="premium-result" data-testid="premium-result" role="status"></p></section>
+
+<section id="quote" class="card" data-testid="quote-section"><h2>Get a Quote</h2><form id="quote-form" data-testid="quote-form"><div class="row">
+<label for="quote-name">Full Name<input id="quote-name" placeholder="Enter your full name" data-testid="quote-name" required></label>
+<label for="quote-email">Email Address<input id="quote-email" type="email" placeholder="Enter your email address" data-testid="quote-email" required></label>
+<label for="quote-phone">Mobile Number<input id="quote-phone" type="tel" pattern="[0-9]{10}" placeholder="Enter 10-digit mobile number" data-testid="quote-phone" required></label>
+<label for="quote-plan">Interested Plan<select id="quote-plan" data-testid="quote-plan"><option>Life Insurance Plan</option><option>Pension Plan</option><option>Annuity Plan</option></select></label></div>
+<label for="quote-message">Message<textarea id="quote-message" placeholder="Tell us what cover you need" data-testid="quote-message"></textarea></label>
+<button type="submit" data-testid="quote-submit-btn">Request Quote</button></form><p class="result hidden" id="quote-success" data-testid="quote-success" role="status"></p></section>
+
+<section id="login" class="card" data-testid="login-section"><h2>Customer Login</h2><p class="hint">Practice login: test@example.com / Password123</p><form id="login-form" data-testid="login-form">
+<label for="login-email">Email Address<input id="login-email" type="email" placeholder="Enter your email address" data-testid="login-email" required></label>
+<label for="login-password">Password<input id="login-password" type="password" placeholder="Enter your password" data-testid="login-password" required></label>
+<button type="submit" data-testid="login-btn">Login</button></form><p class="result hidden" id="login-success" data-testid="login-success" role="status"></p><p class="error hidden" id="login-error" data-testid="login-error" role="alert"></p><button type="button" class="secondary hidden" id="logout-btn" data-testid="logout-btn">Logout</button></section>
+
+<section id="dashboard" class="card hidden" data-testid="dashboard-section"><h2>My Policies Dashboard</h2><p data-testid="dashboard-welcome">Welcome, Test User</p><div class="tablewrap"><table data-testid="policies-table"><thead><tr><th>Policy Number</th><th>Plan</th><th>Sum Assured</th><th>Premium</th><th>Status</th><th>Next Due Date</th></tr></thead><tbody>
+<tr data-testid="policy-row-1"><td>PK100001</td><td>Life Insurance Plan</td><td>₹10,00,000</td><td>₹8,450/year</td><td data-testid="policy-status-1">Active</td><td>25 Dec 2027</td></tr>
+<tr data-testid="policy-row-2"><td>PK100002</td><td>Pension Plan</td><td>₹25,00,000</td><td>₹12,000/year</td><td>Active</td><td>15 Jan 2027</td></tr>
+<tr data-testid="policy-row-3"><td>PK100003</td><td>Annuity Plan</td><td>₹5,00,000</td><td>₹5,200/month income</td><td>Active</td><td>01 Jan 2027</td></tr>
+</tbody></table></div></section>
+
+<section id="claim" class="card" data-testid="claim-section"><h2>File a Claim</h2><form id="claim-form" data-testid="claim-form"><div class="row">
+<label for="claim-policy">Policy Number<input id="claim-policy" placeholder="Enter policy number" data-testid="claim-policy-number" required></label>
+<label for="claim-type">Claim Type<select id="claim-type" data-testid="claim-type"><option>Death Claim</option><option>Health Claim</option><option>Accidental Claim</option><option>Maturity Claim</option></select></label>
+<label for="claim-amount">Claim Amount (₹)<input id="claim-amount" type="number" min="1" placeholder="Enter claim amount" data-testid="claim-amount" required></label>
+<label for="claim-date">Incident Date<input id="claim-date" type="date" data-testid="claim-date" required></label></div>
+<label for="claim-description">Claim Description<textarea id="claim-description" placeholder="Describe the claim" data-testid="claim-description" required></textarea></label>
+<button type="submit" data-testid="claim-submit-btn">Submit Claim</button></form><p class="result hidden" id="claim-success" data-testid="claim-success" role="status"></p></section>
+
+<section id="servicing" class="card" data-testid="servicing-section"><h2>Policy Servicing</h2><div class="grid">
+<form id="address-form" data-testid="address-form"><h3>Update Address</h3><label for="address-policy">Policy Number<input id="address-policy" placeholder="Enter policy number" data-testid="address-policy-number" required></label><label for="new-address">New Address<textarea id="new-address" placeholder="Enter your new address" data-testid="new-address" required></textarea></label><label for="address-city">City<input id="address-city" placeholder="Enter city" data-testid="address-city" required></label><label for="address-pin">PIN Code<input id="address-pin" pattern="[0-9]{6}" placeholder="Enter 6-digit PIN code" data-testid="address-pin" required></label><button type="submit" data-testid="address-submit-btn">Update Address</button><p class="result hidden" id="address-success" data-testid="address-success"></p></form>
+<form id="nominee-form" data-testid="nominee-form"><h3>Update Nominee</h3><label for="nominee-policy">Policy Number<input id="nominee-policy" placeholder="Enter policy number" data-testid="nominee-policy-number" required></label><label for="nominee-name">Nominee Name<input id="nominee-name" placeholder="Enter nominee name" data-testid="nominee-name" required></label><label for="nominee-relation">Relationship<select id="nominee-relation" data-testid="nominee-relation"><option>Spouse</option><option>Parent</option><option>Child</option><option>Sibling</option></select></label><label for="nominee-share">Share Percentage<input id="nominee-share" type="number" min="1" max="100" value="100" placeholder="Enter share percentage" data-testid="nominee-share" required></label><button type="submit" data-testid="nominee-submit-btn">Update Nominee</button><p class="result hidden" id="nominee-success" data-testid="nominee-success"></p></form>
+</div></section>
+
+<section id="payment" class="card" data-testid="payment-section"><h2>Pay Premium (Demo Payment)</h2><p class="hint">This is a fake payment for automation practice. No real money is charged.</p><form id="payment-form" data-testid="payment-form"><div class="row">
+<label for="payment-policy">Policy Number<input id="payment-policy" placeholder="Enter policy number" data-testid="payment-policy-number" value="PK100001" required></label>
+<label for="payment-amount">Amount (₹)<input id="payment-amount" type="number" min="1" placeholder="Enter amount" data-testid="payment-amount" value="8450" required></label>
+<label for="card-name">Name on Card<input id="card-name" placeholder="Enter name on card" data-testid="card-name" required></label>
+<label for="card-number">Card Number<input id="card-number" inputmode="numeric" placeholder="Enter 16-digit card number" data-testid="card-number" value="4111111111111111" required></label>
+<label for="card-expiry">Expiry (MM/YY)<input id="card-expiry" placeholder="MM/YY" data-testid="card-expiry" value="12/28" required></label>
+<label for="card-cvv">CVV<input id="card-cvv" type="password" placeholder="Enter CVV" data-testid="card-cvv" value="123" required></label></div>
+<button type="submit" data-testid="pay-now-btn">Pay Now</button></form><p class="result hidden" id="payment-success" data-testid="payment-success" role="status"></p></section>
+</main>
+<footer data-testid="site-footer"><p>PolicyKart — Insurance practice website for automation testing. Not a real insurer.</p><p>Contact: support@policykart.example | 1800-000-000</p></footer>
+<script>
+const $=id=>document.getElementById(id);const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+function selectPlan(p){$('plan-type').value=p;$('quote-plan').value=p;document.getElementById('calculator').scrollIntoView({behavior:'smooth'});}
+$('calculator-form').addEventListener('submit',e=>{e.preventDefault();const age=+$('age').value,term=+$('term').value,sum=+$('sum-assured').value;const annual=sum*(0.0035+age*0.00009)*(1+(40-term)*0.004);const r=$('premium-result');r.textContent='Estimated premium for '+$('plan-type').value+': '+inr(annual)+' per year ('+inr(annual/12)+' per month) for '+inr(sum)+' sum assured over '+term+' years.';r.classList.remove('hidden');$('payment-amount').value=Math.round(annual);});
+$('quote-form').addEventListener('submit',e=>{e.preventDefault();const ref='QTE'+Date.now().toString().slice(-6);const s=$('quote-success');s.textContent='Thank you, '+$('quote-name').value+'. Your quote request for '+$('quote-plan').value+' is received. Reference: '+ref;s.classList.remove('hidden');});
+$('login-form').addEventListener('submit',e=>{e.preventDefault();const ok=$('login-email').value.trim().toLowerCase()==='test@example.com'&&$('login-password').value==='Password123';$('login-success').classList.toggle('hidden',!ok);$('login-error').classList.toggle('hidden',ok);if(ok){$('login-success').textContent='Login successful. Welcome, Test User.';$('dashboard').classList.remove('hidden');$('logout-btn').classList.remove('hidden');localStorage.setItem('policykartLoggedIn','true');document.getElementById('dashboard').scrollIntoView({behavior:'smooth'});}else{$('login-error').textContent='Invalid email or password. Please try again.';}});
+$('logout-btn').addEventListener('click',()=>{localStorage.removeItem('policykartLoggedIn');$('dashboard').classList.add('hidden');$('logout-btn').classList.add('hidden');$('login-success').textContent='You have been logged out.';});
+if(localStorage.getItem('policykartLoggedIn')==='true'){$('dashboard').classList.remove('hidden');$('logout-btn').classList.remove('hidden');}
+$('claim-form').addEventListener('submit',e=>{e.preventDefault();const s=$('claim-success');s.textContent='Claim submitted successfully. Claim ID: CLM'+Date.now().toString().slice(-6)+' for policy '+$('claim-policy').value+'. Status: Under Review.';s.classList.remove('hidden');});
+$('address-form').addEventListener('submit',e=>{e.preventDefault();const s=$('address-success');s.textContent='Address updated successfully for policy '+$('address-policy').value+' to '+$('new-address').value+', '+$('address-city').value+' - '+$('address-pin').value;s.classList.remove('hidden');});
+$('nominee-form').addEventListener('submit',e=>{e.preventDefault();const s=$('nominee-success');s.textContent='Nominee updated successfully: '+$('nominee-name').value+' ('+$('nominee-relation').value+', '+$('nominee-share').value+'%) for policy '+$('nominee-policy').value;s.classList.remove('hidden');});
+$('payment-form').addEventListener('submit',e=>{e.preventDefault();const s=$('payment-success');s.textContent='Payment successful (demo). Transaction ID: TXN'+Date.now().toString().slice(-8)+' | '+inr(+$('payment-amount').value)+' paid for policy '+$('payment-policy').value;s.classList.remove('hidden');});
+</script>
+</body>
+</html>
