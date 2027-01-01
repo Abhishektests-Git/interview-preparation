@@ -128,6 +128,7 @@ Abhishek's SDET interview preparation — interactive explainers and study guide
   retrieval simulator), an 18-term revision grid, six SDET
   interview answers and a tester's checklist for testing a
   RAG system.
+- **`MCP_vs_API_Notes.pdf`** — MCP vs API Notes: validated study notes on the Model Context Protocol — the M×N integration problem, Host → Client → Server architecture (one client per server), tools/resources/prompts, `tools/list` and `tools/call` with `inputSchema`, JSON-RPC 2.0 over stdio or Streamable HTTP, why MCP standardises the AI-facing layer instead of replacing APIs, security (consent, prompt injection), a one-glance revision, and honest interview answers framed as awareness learning.
 
 ## Live
 
@@ -147,6 +148,7 @@ GitHub Pages: https://abhishektests-git.github.io/interview-preparation/
 - Java programming animated notes: https://abhishektests-git.github.io/interview-preparation/java-programming-animated-notes.html
 - Prompt engineering animated notes: https://abhishektests-git.github.io/interview-preparation/prompt-engineering-animated-notes.html
 - RAG animated notes: https://abhishektests-git.github.io/interview-preparation/rag-animated-notes.html
+- MCP vs API notes (PDF): https://abhishektests-git.github.io/interview-preparation/MCP_vs_API_Notes.pdf
 
 ## About
 
